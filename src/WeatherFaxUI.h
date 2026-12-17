@@ -42,7 +42,6 @@
 #include <wx/scrolwin.h>
 #include <wx/choice.h>
 #include <wx/simplebook.h>
-#include <wx/choicebk.h>
 
 #include "wxWTranslateCatalog.h"
 
@@ -402,7 +401,7 @@ class WeatherFaxPrefsDialog : public wxDialog
 
 	public:
 		wxCheckBox* m_cbLoadSchedulesStart;
-		wxChoicebook* m_cbCaptureType;
+		wxNotebook* m_cbCaptureType;
 		wxChoice* m_cSampleRate;
 		wxSpinCtrl* m_sDeviceIndex;
 		wxSpinCtrl* m_srtlsdr_deviceindex;

@@ -598,6 +598,11 @@ void WeatherFaxImage::RenderImageGL(PlugIn_ViewPort *vp)
 
     if(!m_gltextures) {
         if(!texture_format) {
+#ifdef USE_GLSL
+            /* GLES2 always supports non power of two textures
+               with the filter and clamp modes used below */
+            texture_format = GL_TEXTURE_2D;
+#else
             if( QueryExtension( "GL_ARB_texture_non_power_of_two" ) ||
                 QueryExtension( "GL_OES_texture_npot" ) )
                 texture_format = GL_TEXTURE_2D;
@@ -613,6 +618,7 @@ void WeatherFaxImage::RenderImageGL(PlugIn_ViewPort *vp)
                 }
                 return;
             }
+#endif
         }
 
         m_numgltexturesh = ceil((double)h/maxtexsize);
@@ -642,7 +648,13 @@ void WeatherFaxImage::RenderImageGL(PlugIn_ViewPort *vp)
                         int o = 3*((toy+y)*w + tox+x);
                         int p = 4*(y*tw+x);
                         wxUint8 r = data[o + 0], g = data[o + 1], b = data[o + 2];
+                        /* the fixed function GL_BLEND texture mode used below
+                           inverts the colors again, the shader does not */
+#ifdef USE_GLSL
+                        if(!m_bInvert)
+#else
                         if(m_bInvert)
+#endif
                             idata[p + 0] = r,  idata[p + 1] = g, idata[p + 2] = b;
                         else
                             idata[p + 0] = 255-r,  idata[p + 1] = 255-g, idata[p + 2] = 255-b;
@@ -660,8 +672,8 @@ void WeatherFaxImage::RenderImageGL(PlugIn_ViewPort *vp)
     }
         
 #ifdef USE_GLSL
-    glEnable(texture_format);
     glEnable( GL_BLEND );
+    glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
     glUseProgram( pi_texture_2DA_shader_program );
 
     // Get pointers to the attributes in the program.
@@ -676,7 +688,8 @@ void WeatherFaxImage::RenderImageGL(PlugIn_ViewPort *vp)
     glBindBuffer( GL_ARRAY_BUFFER, 0 );
     glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, 0 );
     
-    float colorv[4] = {0, 0, 0, -m_iTransparency/255.0f};
+    /* the shader adds rgb to the texture and multiplies alpha */
+    float colorv[4] = {0, 0, 0, 1 - m_iTransparency/255.0f};
 
     GLint colloc = glGetUniformLocation(pi_texture_2DA_shader_program,"color");
     glUniform4fv(colloc, 1, colorv);
@@ -753,9 +766,15 @@ void WeatherFaxImage::RenderImageGL(PlugIn_ViewPort *vp)
         }
     }
 
+#ifdef USE_GLSL
+    /* the arrays point at local variables, don't leave them enabled */
+    glDisableVertexAttribArray( mPosAttrib );
+    glDisableVertexAttribArray( mUvAttrib );
+    glBindTexture( texture_format, 0 );
+    glDisable( GL_BLEND );
+    glUseProgram( 0 );
+#else
     glDisable(texture_format);
-
-#ifndef USE_GLSL
     glPopAttrib();
 #endif
 
