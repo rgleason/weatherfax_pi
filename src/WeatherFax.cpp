@@ -350,6 +350,8 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
     m_lFaxes->Connect( wxEVT_LEFT_UP, wxMouseEventHandler( WeatherFax::OnLeftUp ), NULL, this );
     m_tDownTimer.Connect(wxEVT_TIMER, wxTimerEventHandler
                          ( WeatherFax::OnDownTimer ), NULL, this);
+
+    CreateAndroidMenuButtons();
 #endif
 }
 
@@ -421,6 +423,13 @@ WeatherFax::~WeatherFax()
 
     for(unsigned int i=0; i<m_Faxes.size(); i++)
         delete m_Faxes[i];
+
+#ifdef __OCPN__ANDROID__
+    // detached from the menu bar in CreateAndroidMenuButtons, so ours
+    delete m_menu1;
+    delete m_menu2;
+    delete m_menu3;
+#endif
 }
 
 
@@ -462,6 +471,53 @@ void WeatherFax::OnLeftUp( wxMouseEvent& event )
 void WeatherFax::OnDownTimer( wxTimerEvent & )
 {
     m_lFaxes->PopupMenu( m_menu4, m_downPos );
+}
+
+void WeatherFax::CreateAndroidMenuButtons()
+{
+    // A menu attached to a menu bar cannot be popped up, so take the menus
+    // off the (invisible) menu bar. Their items and the handlers bound to
+    // them in WeatherFaxBase stay as they are, and so does UpdateMenuStates.
+    m_menubar1->Remove(2);
+    m_menubar1->Remove(1);
+    m_menubar1->Remove(0);
+    SetMenuBar(NULL);
+    delete m_menubar1;
+    m_menubar1 = NULL;
+
+    wxBoxSizer *buttons = new wxBoxSizer(wxHORIZONTAL);
+    struct { wxString label; wxMenu *menu; } entries[] = {
+        { _("File"), m_menu1 },
+        { _("Retrieve"), m_menu2 },
+        { _("Help"), m_menu3 },
+    };
+    for (auto &entry : entries) {
+        wxButton *button = new wxButton(this, wxID_ANY, entry.label);
+        wxMenu *menu = entry.menu;
+        button->Bind(wxEVT_BUTTON, [this, button, menu](wxCommandEvent &) {
+            PopupMenuBelow(button, menu);
+        });
+        buttons->Add(button, 0, wxALL, 5);
+    }
+
+    // put the buttons above the fax list, keeping the list as the row
+    // that grows
+    wxFlexGridSizer *sizer = dynamic_cast<wxFlexGridSizer *>(GetSizer());
+    if (sizer) {
+        sizer->Insert(0, buttons, 0, wxEXPAND);
+        sizer->RemoveGrowableRow(0);
+        sizer->AddGrowableRow(1);
+    } else
+        GetSizer()->Insert(0, buttons, 0, wxEXPAND);
+
+    Layout();
+    Fit();
+}
+
+void WeatherFax::PopupMenuBelow(wxWindow *button, wxMenu *menu)
+{
+    UpdateMenuStates();
+    button->PopupMenu(menu, 0, button->GetSize().y);
 }
 #endif
 

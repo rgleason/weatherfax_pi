@@ -129,6 +129,12 @@ private:
 
 #ifdef __OCPN__ANDROID__
     wxPoint m_downPos, m_startPos, m_startMouse;
+
+    // wxQt on Android does not draw a frame's menu bar, so the File,
+    // Retrieve and Help menus are detached from it and popped up from
+    // a row of buttons instead.
+    void CreateAndroidMenuButtons();
+    void PopupMenuBelow(wxWindow *button, wxMenu *menu);
 #endif
 };
 
