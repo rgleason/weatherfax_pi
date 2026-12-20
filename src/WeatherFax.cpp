@@ -384,6 +384,11 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
     // (the layout's minimum size is kept for that first size only).
     if (wxSizer *sizer = GetSizer()) sizer->SetMinSize(wxSize(0, 0));
     m_lFaxes->SetMinSize(wxSize(GetCharWidth() * 12, GetCharHeight() * 4));
+    // and on the screen: a window fit taller than the screen is cut to it,
+    // and laid out again, so the fax list gives up the height and the
+    // sliders and the grip stay in view at the bottom
+    WindowScaling::KeepOnScreen(this);
+    Layout();
 #endif
     WindowScaling::MakeMovable(this);
 }
@@ -394,7 +399,14 @@ void WeatherFax::SetDayBackground()
     // The controls sit on the frame itself, and on Windows a frame's own
     // background is the dark grey of an application workspace; OpenCPN's
     // day color scheme puts it back. Use the background of a dialog.
-    SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE));
+    const wxColour face = wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE);
+    SetBackgroundColour(face);
+    // the sliders, taken out of their box onto the frame, were drawn on
+    // black: give them the grey of the dialog too
+    m_sTransparency->SetBackgroundColour(face);
+    m_sWhiteTransparency->SetBackgroundColour(face);
+    m_sTransparency->Refresh();
+    m_sWhiteTransparency->Refresh();
     Refresh();
 #endif
 }
@@ -547,7 +559,7 @@ void WeatherFax::CreateAndroidMenuButtons()
 
     // close, as File > Close does, at the right where a title bar has it
     buttons->AddStretchSpacer();
-    wxButton *close = new wxButton(this, wxID_ANY, "X", wxDefaultPosition,
+    wxButton *close = new wxButton(this, wxID_ANY, _("Close"), wxDefaultPosition,
                                    wxDefaultSize, wxBU_EXACTFIT);
     close->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { Close(); });
     buttons->Add(close, 0, wxALL, 5);
@@ -613,6 +625,14 @@ wxBoxSizer *WeatherFax::CompactTransparency()
     // the box sizer goes, and with it its static box
     sizer->Detach(box);
     delete box;
+
+    // Each row its own height: the layout's grid made every row as tall as
+    // the fax list's (its rows were not flexible), so the sliders were at
+    // the top of a row as tall as the list, and not at the bottom of the
+    // window. Now only the fax list grows with the window, and the
+    // sliders stay at its bottom.
+    if (wxFlexGridSizer *grid = wxDynamicCast(sizer, wxFlexGridSizer))
+        grid->SetFlexibleDirection(wxBOTH);
 
     // a row, so that Android can end it with the window's resize grip
     wxBoxSizer *row = new wxBoxSizer(wxHORIZONTAL);

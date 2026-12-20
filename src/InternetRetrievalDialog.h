@@ -106,8 +106,9 @@ public:
     void UpdateItem(long index);
 
 private:
-    // Boat Position and Reset above Lat and Lon, under Scheduled and Selected
-    void MoveBoatPositionUp();
+    // the Retrieve box in three rows (it was five), Boat Position and Reset
+    // under Scheduled and Selected, above Lat and Lon
+    void CompactRetrieve();
 
     // the list's columns: their widths for their contents, then fitted to
     // the list, Map Area narrowed first
@@ -118,6 +119,9 @@ private:
     void StopExternalProcess();
 #ifdef __OCPN__ANDROID__
     void FitToWindow();
+    // the Servers and Regions boxes side by side in m_lists
+    void GroupLists();
+    wxBoxSizer *m_lists = nullptr;
 #endif
 
     weatherfax_pi &m_weatherfax_pi;
@@ -133,4 +137,13 @@ private:
     bool m_bKilled;
 
     bool m_bRebuilding;
+
+    // the program is changing the selections of the Servers and Regions
+    // lists (not the user): their selection changes are not filtered
+    bool m_bSelecting = false;
+    bool m_bFilterServersPending = false, m_bFilterRegionsPending = false;
+
+    // with none chosen (the first time, or after None), choose the first
+    // server and the first of its regions; true if any was chosen
+    bool SelectFirstServerAndRegion();
 };

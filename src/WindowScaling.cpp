@@ -18,6 +18,8 @@
 
 #include <wx/dialog.h>
 #include <wx/image.h>
+#include <wx/listbox.h>
+#include <wx/listctrl.h>
 #include <wx/math.h>
 #include <wx/menu.h>
 #include <wx/panel.h>
@@ -33,8 +35,12 @@
 
 #ifdef __OCPN__ANDROID__
 #include <QAbstractItemView>
+#include <QHeaderView>
+#include <QProxyStyle>
+#include <QTreeView>
 #include <QEvent>
 #include <QItemSelectionModel>
+#include <QListWidget>
 #include <QMainWindow>
 #include <QMenu>
 #include <QObject>
@@ -209,7 +215,7 @@ QString StyleSheet(int h) {
              .arg(h * 3 / 2);
     s += QString(
         "QSlider { min-height: %1px; }"
-        "QSlider::groove:horizontal { height: %2px; background: rgb(200, 200, 200);"
+        "QSlider::groove:horizontal { height: %2px; background: rgb(0, 0, 0);"
         " border-radius: %3px; }"
         "QSlider::handle:horizontal { width: %1px; margin: -%4px 0px;"
         " border-radius: %5px; background: rgb(90, 90, 90); }")
@@ -530,11 +536,75 @@ void MultiSelectByTouch(wxWindow *list, const std::function<void()> &changed) {
     if (changed && view->selectionModel()) {
         std::function<void()> call = changed;
         QObject::connect(view->selectionModel(), &QItemSelectionModel::selectionChanged,
-                         view, [list, call]() { list->CallAfter(call); });
+                         view, [call]() { call(); });
     }
 #else
     (void)list;
     (void)changed;
+#endif
+}
+
+void SelectRow(wxListBox *list, int n) {
+    if (n < 0 || n >= (int)list->GetCount()) return;
+#ifdef __OCPN__ANDROID__
+    QListWidget *widget = qobject_cast<QListWidget *>(list->GetHandle());
+    if (widget && widget->item(n)) {
+        widget->item(n)->setSelected(true);
+        return;
+    }
+#endif
+    list->SetSelection(n);
+}
+
+void FitColumns(wxListCtrl *list, const std::vector<int> &widths, int shrink,
+                int minimum) {
+    const int count = std::min((int)widths.size(), list->GetColumnCount());
+    std::vector<int> fitted(widths.begin(), widths.begin() + count);
+    if (shrink >= 0 && shrink < count) {
+        int others = 0;
+        for (int c = 0; c < count; c++)
+            if (c != shrink) others += fitted[c];
+        const int available = list->GetClientSize().x;
+        if (available > 0 && others + fitted[shrink] > available)
+            fitted[shrink] = std::max(std::min(minimum, fitted[shrink]),
+                                      available - others);
+    }
+    for (int c = 0; c < count; c++)
+        if (list->GetColumnWidth(c) != fitted[c]) list->SetColumnWidth(c, fitted[c]);
+}
+
+#ifdef __OCPN__ANDROID__
+namespace {
+
+// the style of a list's heading, with edges a finger can drag
+class HeaderGripStyle : public QProxyStyle {
+public:
+    explicit HeaderGripStyle(int grip) : m_grip(grip) {}
+    int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr,
+                    const QWidget *widget = nullptr) const override {
+        if (metric == PM_HeaderGripMargin) return m_grip;
+        return QProxyStyle::pixelMetric(metric, option, widget);
+    }
+
+private:
+    int m_grip;
+};
+
+}  // namespace
+#endif
+
+void ResizableColumns(wxListCtrl *list) {
+#ifdef __OCPN__ANDROID__
+    QTreeView *view = qobject_cast<QTreeView *>(list->GetHandle());
+    if (!view || !view->header()) return;
+    QHeaderView *header = view->header();
+    header->setSectionResizeMode(QHeaderView::Interactive);
+    // the margin is either side of an edge: half a finger's width
+    HeaderGripStyle *style = new HeaderGripStyle(std::max(list->GetCharHeight() / 2, 4));
+    style->setParent(header);  // deleted with it
+    header->setStyle(style);
+#else
+    (void)list;
 #endif
 }
 

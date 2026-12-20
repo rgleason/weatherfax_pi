@@ -131,6 +131,21 @@ private:
     // high, and on Android the Information text and the Filter page
     // fitted to the screen
     void FitLayout();
+
+    // Boat Position and Reset above Lat and Lon, the next fax line given
+    // the width and two lines, the columns resizable by a finger
+    void ArrangeLayout();
+
+    // the schedules' columns: their widths for their contents, then
+    // fitted to the list, Map Area narrowed first
+    void MeasureColumns();
+    void FitColumns();
+    std::vector<int> m_columnWidths;
+
+    wxString m_captureStatus;  // the next fax line, before it was wrapped
+
+    // with no station chosen, choose the first one; true if it did
+    bool SelectFirstStationIfNone();
     wxString m_information;
 
     weatherfax_pi &m_weatherfax_pi;

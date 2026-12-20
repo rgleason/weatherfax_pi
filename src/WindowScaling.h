@@ -24,11 +24,14 @@
 #define _WINDOWSCALING_H_
 
 #include <functional>
+#include <vector>
 
 #include <wx/bitmap.h>
 #include <wx/window.h>
 
 class wxMenu;
+class wxListBox;
+class wxListCtrl;
 
 namespace WindowScaling {
 
@@ -82,10 +85,29 @@ void MakeCompact(wxWindow *button);
 // report wxListCtrl that allows several): a tap toggles a row, keeping
 // the others, and a drag over rows selects them all. Qt's usual mode for
 // these needs Ctrl or Shift, which a touch screen does not have. changed,
-// if given, is called (later, from the event loop) whenever the selection
-// changes, as a drag may not send the wx selection events. Elsewhere,
-// nothing.
+// if given, is called whenever the selection changes, at once, from Qt's
+// signal (by the user or by the program): wx sends its selection events
+// only when the current row changes, so not when a row tapped again is
+// deselected. Elsewhere, nothing.
 void MultiSelectByTouch(wxWindow *list, const std::function<void()> &changed = nullptr);
+
+// Add row n to a list box's selection, leaving the other rows selected
+// and the current row as it is. On Android wxListBox::SetSelection makes
+// the row the current one, which can take the selection from the others
+// and sends a selection event, as a tap would.
+void SelectRow(wxListBox *list, int n);
+
+// Set the widths of a report list's columns to widths (what each needs);
+// when they do not all fit across the list, column shrink, the least
+// important, is narrowed first, but not below minimum, and the rest is
+// scrolled to.
+void FitColumns(wxListCtrl *list, const std::vector<int> &widths, int shrink,
+                int minimum);
+
+// On Android, let a finger resize a report list's columns: the edges of
+// the column headings are given a finger's width to be dragged by (they
+// were a few pixels). Elsewhere, nothing.
+void ResizableColumns(wxListCtrl *list);
 
 // a menu popped up from a prepared window: on Android, its font and
 // spacing (desktop menus are native and already follow the screen)

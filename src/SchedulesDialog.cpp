@@ -54,14 +54,107 @@ SchedulesDialog::SchedulesDialog( weatherfax_pi &_weatherfax_pi, wxWindow* paren
     m_cbSound->Disable();
     m_fpSound->Disable();
 #endif
+    ArrangeLayout();
     m_information = m_staticText33->GetLabel();
     // FitLayout depends on the font, so it is redone each time Prepare()
     // tries one
     WindowScaling::Prepare(this, [this]() { FitLayout(); });
 }
 
+void SchedulesDialog::ArrangeLayout()
+{
+    // Filter page, Contains box: Boat Position and Reset first, above Lat
+    // and Lon (a grid of two columns)
+    wxSizer *contains = m_bBoatPosition->GetContainingSizer();
+    if(contains && m_bReset->GetContainingSizer() == contains) {
+        wxSizerItem *b = contains->GetItem(m_bBoatPosition);
+        wxSizerItem *r = contains->GetItem(m_bReset);
+        int bflag = b->GetFlag(), bborder = b->GetBorder();
+        int rflag = r->GetFlag(), rborder = r->GetBorder();
+        contains->Detach(m_bReset);
+        contains->Detach(m_bBoatPosition);
+        contains->Insert(0, m_bBoatPosition, 0, bflag, bborder);
+        contains->Insert(1, m_bReset, 0, rflag, rborder);
+    }
+
+    // The line at the bottom: the next fax to capture and when, in two
+    // lines, then the progress of the capture and Close, side by side.
+    // It had one line's height, and a fixed width: the second line, when
+    // it starts, was cut off. Now the text has the width, with Close at
+    // its right, and the progress bar the line below.
+    wxFlexGridSizer *status =
+        wxDynamicCast(m_stCaptureStatus->GetContainingSizer(), wxFlexGridSizer);
+    if(status && m_gCaptureStatus->GetContainingSizer() == status &&
+       m_bClose->GetContainingSizer() == status) {
+        status->Detach(m_gCaptureStatus);
+        status->SetRows(0);
+        status->SetCols(2);
+        if(status->IsColGrowable(1))
+            status->RemoveGrowableCol(1);
+        if(!status->IsColGrowable(0))
+            status->AddGrowableCol(0);
+        if(wxSizerItem *close = status->GetItem(m_bClose))
+            close->SetFlag(wxALL | wxALIGN_TOP);
+        status->Add(m_gCaptureStatus, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5);
+    }
+
+    // the columns of the schedules: a finger can resize them, and they
+    // follow the list's width
+    WindowScaling::ResizableColumns(m_lSchedules);
+    m_lSchedules->Bind(wxEVT_SIZE, [this](wxSizeEvent &event) {
+        event.Skip();
+        FitColumns();
+    });
+}
+
+void SchedulesDialog::MeasureColumns()
+{
+    // the width each column needs for its heading and its longest entry
+    const wxString headings[] = { _("Capture"), _("Station"), _("Frequencies"),
+                                  _("Time (UTC)"), _("Contents"), _("Valid Time"),
+                                  _("Duration"), _("Map Area") };
+    const int padding = m_lSchedules->GetCharWidth() * 2;
+    m_columnWidths.assign(MAP_AREA + 1, 0);
+    for(int c = CAPTURE; c <= MAP_AREA; c++)
+        m_columnWidths[c] = m_lSchedules->GetTextExtent(headings[c]).x + padding;
+    // the check box image
+    m_columnWidths[CAPTURE] = wxMax(m_columnWidths[CAPTURE],
+                                    wxRound(20 * WindowScaling::Factor(this)) + padding);
+
+    for(std::list<Schedule*>::iterator it = m_Schedules.begin();
+        it != m_Schedules.end(); it++) {
+        if((*it)->Filtered)
+            continue;
+        const wxString texts[] = {
+            wxEmptyString, (*it)->Station, (*it)->frequencies_str(),
+            wxString::Format(_T("%04d"), (*it)->Time), (*it)->Contents,
+            wxString::Format(_T("%02d"), (*it)->ValidTime),
+            wxString::Format(_T("%02d"), (*it)->Duration),
+            (*it)->Area.AreaDescription() };
+        for(int c = STATION; c <= MAP_AREA; c++)
+            m_columnWidths[c] = wxMax(m_columnWidths[c],
+                                      m_lSchedules->GetTextExtent(texts[c]).x + padding);
+    }
+}
+
+void SchedulesDialog::FitColumns()
+{
+    if(m_columnWidths.size() != MAP_AREA + 1)
+        return;
+
+    // Map Area, the least important, gives up its width first, down to
+    // its heading
+    WindowScaling::FitColumns(m_lSchedules, m_columnWidths, MAP_AREA,
+                              m_lSchedules->GetTextExtent(_("Map Area")).x +
+                              m_lSchedules->GetCharWidth() * 2);
+}
+
 void SchedulesDialog::FitLayout()
 {
+    // the next fax line: two lines of text, and not the fixed width the
+    // layout gave it, which pushed Close off a phone's screen
+    m_stCaptureStatus->SetMinSize(wxSize(GetCharWidth() * 16, GetCharHeight() * 2));
+
     // the Stations list: wide enough for the names with the scroll bar,
     // and at least three whole rows high
     m_lStations->SetMinSize(wxDefaultSize);
@@ -294,12 +387,7 @@ void SchedulesDialog::Load(bool force)
 
     // with no station chosen (the first time) the list of faxes is empty:
     // choose the first station
-    bool anystation = false;
-    for(unsigned int i=0; i < m_lStations->GetCount(); i++)
-        if(m_lStations->IsSelected(i))
-            anystation = true;
-    if(!anystation && m_lStations->GetCount())
-        m_lStations->SetSelection(0);
+    SelectFirstStationIfNone();
 
     // the stations are loaded now: fit the list to their names
     FitLayout();
@@ -636,8 +724,24 @@ void SchedulesDialog::OnExternalCommandChoice( wxCommandEvent& event )
     }
 }
 
+bool SchedulesDialog::SelectFirstStationIfNone()
+{
+    for(unsigned int i=0; i < m_lStations->GetCount(); i++)
+        if(m_lStations->IsSelected(i))
+            return false;
+    if(!m_lStations->GetCount())
+        return false;
+    m_lStations->SetSelection(0);
+    return true;
+}
+
 bool SchedulesDialog::Show(bool show)
 {
+    // opened again after None was chosen: the schedules are not loaded
+    // again, so choose the first station here, and list its faxes
+    if(show && SelectFirstStationIfNone())
+        Filter();
+
     bool changed = SchedulesDialogBase::Show(show);
     // every way of closing ends here: bring back the main window if this
     // dialog had the screen to itself
@@ -729,6 +833,10 @@ void SchedulesDialog::RebuildList()
     }
 
     delete progressdialog;
+
+    MeasureColumns();
+    FitColumns();
+
     m_bRebuilding = false;
 }
 
@@ -737,29 +845,17 @@ void SchedulesDialog::UpdateItem(long index)
     Schedule *schedule = reinterpret_cast<Schedule*>
         (wxUIntToPtr(m_lSchedules->GetItemData(index)));
 
+    // the column widths are set by RebuildList (FitColumns), and kept as
+    // they are here, where they were set to fit each item: a column the
+    // user had widened or narrowed went back with each capture marked
     m_lSchedules->SetItemImage(index, schedule->Capture ? 1 : 0);
-    m_lSchedules->SetColumnWidth(CAPTURE, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, STATION, schedule->Station);
-    m_lSchedules->SetColumnWidth(STATION, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, FREQUENCIES, schedule->frequencies_str());
-    m_lSchedules->SetColumnWidth(FREQUENCIES, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, TIME, wxString::Format(_T("%04d"),schedule->Time));
-    m_lSchedules->SetColumnWidth(TIME, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, CONTENTS, schedule->Contents);
-    m_lSchedules->SetColumnWidth(CONTENTS, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, VALID_TIME, wxString::Format(_T("%02d"), schedule->ValidTime));
-    m_lSchedules->SetColumnWidth(VALID_TIME, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, DURATION, wxString::Format(_T("%02d"), schedule->Duration));
-    m_lSchedules->SetColumnWidth(DURATION, wxLIST_AUTOSIZE);
-
     m_lSchedules->SetItem(index, MAP_AREA, schedule->Area.AreaDescription());
-    m_lSchedules->SetColumnWidth(MAP_AREA, wxLIST_AUTOSIZE);
 }
 
 void SchedulesDialog::AddScheduleToCapture(Schedule *s)
@@ -862,9 +958,20 @@ void SchedulesDialog::UpdateProgress()
         m_gCaptureStatus->SetValue(seconds);
     }
 
-    if(m_stCaptureStatus->GetLabel() != l) {
+    if(m_captureStatus != l) {
+        // all of it readable: wrapped to the width it has, and as many
+        // lines high as that makes (two at least), the dialog laid out
+        // again for them
+        m_captureStatus = l;
         m_stCaptureStatus->SetLabel(l);
-        m_stCaptureStatus->Fit();
+        int width = m_stCaptureStatus->GetSize().x;
+        if(width > GetCharWidth() * 8)
+            m_stCaptureStatus->Wrap(width);
+        m_stCaptureStatus->InvalidateBestSize();
+        m_stCaptureStatus->SetMinSize(
+            wxSize(GetCharWidth() * 16,
+                   wxMax(GetCharHeight() * 2, m_stCaptureStatus->GetBestSize().y)));
+        Layout();
     }
 
     m_bClearCaptures->Enable(m_CaptureSchedules.size() > 0);
