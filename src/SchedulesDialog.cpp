@@ -54,7 +54,29 @@ SchedulesDialog::SchedulesDialog( weatherfax_pi &_weatherfax_pi, wxWindow* paren
     m_cbSound->Disable();
     m_fpSound->Disable();
 #endif
+#ifdef __OCPN__ANDROID__
+    // On a phone the dialog was as wide as the longest line of the
+    // Information page, and as the four boxes of the Filter page side by
+    // side: wrap the text to the screen, and put the boxes in two columns
+    // when four do not fit across it. Both depend on the font, so they
+    // are redone each time Prepare() tries one.
+    const wxString information = m_staticText33->GetLabel();
+    WindowScaling::Prepare(this, [this, information]() {
+        const int width = WindowScaling::UsableArea().width;
+        m_staticText33->SetLabel(information);
+        m_staticText33->Wrap(width * 3 / 4);
+
+        wxFlexGridSizer *filter = wxDynamicCast(m_panel1->GetSizer(), wxFlexGridSizer);
+        if (filter) {
+            filter->SetRows(0);
+            filter->SetCols(4);
+            if (filter->GetMinSize().x > width * 3 / 4)
+                filter->SetCols(2);
+        }
+    });
+#else
     WindowScaling::Prepare(this);
+#endif
 }
 
 SchedulesDialog::~SchedulesDialog()

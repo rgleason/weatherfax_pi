@@ -22,6 +22,8 @@
 #include <wx/menu.h>
 #include <wx/panel.h>
 #include <wx/scrolwin.h>
+#include <wx/statusbr.h>
+#include <wx/toolbar.h>
 #include <wx/sizer.h>
 #include <wx/statbmp.h>
 #include <wx/statbox.h>
@@ -215,7 +217,57 @@ wxSize Scale(const wxSize &size, wxWindow *window) {
     return ScaleBy(size, Factor(window));
 }
 
-void Prepare(wxWindow *window) {
+#ifdef __OCPN__ANDROID__
+namespace {
+
+// Put a dialog's contents in a scrolled area, for a dialog that is larger
+// than the screen even with the smallest font: every control can then be
+// reached by scrolling, instead of being past the edge of the screen.
+void MakeScrollable(wxWindow *window, const wxSize &available) {
+    wxSizer *sizer = window->GetSizer();
+    if (!sizer) return;
+    const wxSize content = sizer->GetMinSize();
+
+    wxScrolledWindow *scroll = new wxScrolledWindow(
+        window, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL | wxVSCROLL);
+    scroll->SetFont(window->GetFont());
+    wxWindowList children = window->GetChildren();  // a copy: it changes
+    for (wxWindow *child : children) {
+        if (child == scroll || child->IsTopLevel() ||
+            wxDynamicCast(child, wxStatusBar) || wxDynamicCast(child, wxToolBar))
+            continue;
+        child->Reparent(scroll);
+    }
+
+    window->SetSizer(nullptr, false);  // keep the sizer: it moves
+    scroll->SetSizer(sizer);
+    int step = std::max(window->GetCharHeight(), 1);
+    scroll->SetScrollRate(step, step);
+    // as large as the contents, but no larger than the screen: the rest
+    // is scrolled to
+    scroll->SetMinSize(wxSize(std::min(content.x, available.x),
+                              std::min(content.y, available.y)));
+
+    wxBoxSizer *outer = new wxBoxSizer(wxVERTICAL);
+    outer->Add(scroll, 1, wxEXPAND);
+    window->SetSizer(outer);
+    scroll->FitInside();
+}
+
+}  // namespace
+#endif
+
+wxRect UsableArea() {
+    wxRect area = wxGetClientDisplayRect();
+    return wxRect(area.GetPosition(), Available());
+}
+
+void FillScreen(wxWindow *window) {
+    window->Move(wxGetClientDisplayRect().GetPosition());
+    GrowTo(window, 1.0);
+}
+
+void Prepare(wxWindow *window, const std::function<void()> &adjust) {
     SavedLayout layout;
     layout.Record(window);
 
@@ -239,12 +291,18 @@ void Prepare(wxWindow *window) {
 #endif
         layout.Apply(Factor(window));
         InvalidateBestSizes(window);
+        if (adjust) adjust();
         window->Layout();
 
         wxSize best = window->GetBestSize();
-        if ((best.x <= available.x && best.y <= available.y) ||
-            size <= smallest || attempt >= 8)
+        if (best.x <= available.x && best.y <= available.y)
             break;
+        if (size <= smallest || attempt >= 8) {
+#ifdef __OCPN__ANDROID__
+            if (wxDynamicCast(window, wxDialog)) MakeScrollable(window, available);
+#endif
+            break;
+        }
         double shrink = std::min((double)available.x / best.x,
                                  (double)available.y / best.y);
         int next = (int)(size * std::max(0.8, std::min(0.95, shrink)));

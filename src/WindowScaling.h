@@ -23,6 +23,8 @@
 #ifndef _WINDOWSCALING_H_
 #define _WINDOWSCALING_H_
 
+#include <functional>
+
 #include <wx/bitmap.h>
 #include <wx/window.h>
 
@@ -36,9 +38,18 @@ double Factor(wxWindow *window);
 // Give a window and its children OpenCPN's dialog font, scale its fixed
 // sizes, and on Android style it; a window that would not fit on the
 // screen gets a smaller font. A top level window is then fit to its
-// contents and kept on the screen. Call once, after the window's controls
-// are made.
-void Prepare(wxWindow *window);
+// contents and kept on the screen. On Android, a dialog that still does
+// not fit gets its contents in a scrolled area the size of the screen.
+// Call once, after the window's controls are made. adjust, if given, is
+// called each time the font is set, before the window is measured: for a
+// layout that depends on the font, such as text wrapped to a width.
+void Prepare(wxWindow *window, const std::function<void()> &adjust = nullptr);
+
+// the part of the screen a window may use, clear of the system bars
+wxRect UsableArea();
+
+// give a window all of the usable area of the screen
+void FillScreen(wxWindow *window);
 
 // shrink a window that is larger than the screen and move it onto it
 void KeepOnScreen(wxWindow *window);

@@ -103,8 +103,8 @@ WeatherFaxWizard::WeatherFaxWizard( WeatherFaxImage &img,
 
     WindowScaling::Prepare(this);
 #ifdef __OCPN__ANDROID__
-    wxSize sz = ::wxGetDisplaySize();
-    SetSize(0, 0, sz.x, sz.y-40);
+    // the whole usable screen: the display size put it under the status bar
+    WindowScaling::FillScreen(this);
 #endif
 }
 
@@ -422,6 +422,12 @@ void WeatherFaxWizard::Finished()
 
 void WeatherFaxWizard::OnSetSizes( wxInitDialogEvent& event )
 {
+#ifdef __OCPN__ANDROID__
+    // a saved place and size, or 640x480 scaled up, could be partly off a
+    // phone's screen: always take the usable screen there
+    WindowScaling::FillScreen(this);
+    return;
+#endif
     wxFileConfig *pConf = GetOCPNConfigObject();
     pConf->SetPath ( _T ( "/Settings/WeatherFax" ) );
 

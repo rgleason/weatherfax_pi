@@ -1063,8 +1063,7 @@ void WeatherFax::ShowDialogAlone(wxDialog *dialog)
     // WeatherFaxBase::Show: the audio capture wizards stay as they are
     m_activeDialog = dialog;
     WeatherFaxBase::Show(false);
-    dialog->Move(wxGetClientDisplayRect().GetPosition());
-    WindowScaling::GrowTo(dialog, 1.0);
+    WindowScaling::FillScreen(dialog);
 #endif
     dialog->Show();
     dialog->Raise();
