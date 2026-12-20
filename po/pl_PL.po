@@ -362,13 +362,12 @@ msgid "Help"
 msgstr "&Pomoc"
 
 #: src/WeatherFax.cpp:597
-#, fuzzy
 msgid "Fax transparency"
-msgstr "Przezroczystość"
+msgstr "Przezroczystość faksu"
 
 #: src/WeatherFax.cpp:599
 msgid "Background"
-msgstr ""
+msgstr "Tło"
 
 #: src/WeatherFax.cpp:685
 msgid ""

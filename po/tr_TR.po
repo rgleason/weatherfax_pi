@@ -355,13 +355,12 @@ msgid "Help"
 msgstr "&Yardım"
 
 #: src/WeatherFax.cpp:597
-#, fuzzy
 msgid "Fax transparency"
-msgstr "Saydamlık"
+msgstr "Faks saydamlığı"
 
 #: src/WeatherFax.cpp:599
 msgid "Background"
-msgstr ""
+msgstr "Arka plan"
 
 #: src/WeatherFax.cpp:685
 msgid ""

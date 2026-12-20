@@ -351,11 +351,11 @@ msgstr ""
 
 #: src/WeatherFax.cpp:597
 msgid "Fax transparency"
-msgstr ""
+msgstr "传真透明度"
 
 #: src/WeatherFax.cpp:599
 msgid "Background"
-msgstr ""
+msgstr "背景"
 
 #: src/WeatherFax.cpp:685
 msgid ""
