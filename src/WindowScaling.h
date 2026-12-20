@@ -34,9 +34,22 @@ namespace WindowScaling {
 double Factor(wxWindow *window);
 
 // Give a window and its children OpenCPN's dialog font, scale its fixed
-// sizes, and on Android style it. Call once, after the window's controls
-// are made and before it is sized.
+// sizes, and on Android style it; a window that would not fit on the
+// screen gets a smaller font. A top level window is then fit to its
+// contents and kept on the screen. Call once, after the window's controls
+// are made.
 void Prepare(wxWindow *window);
+
+// shrink a window that is larger than the screen and move it onto it
+void KeepOnScreen(wxWindow *window);
+
+// make a window at least this fraction of the usable screen in each
+// direction (a list dialog that would otherwise fit its contents tightly)
+void GrowTo(wxWindow *window, double fraction);
+
+// on Android, where windows have no title bar, let a window be moved by
+// dragging its background (labels, frames, empty space)
+void MakeMovable(wxWindow *window);
 
 // a menu popped up from a prepared window: on Android, its font and
 // spacing (desktop menus are native and already follow the screen)

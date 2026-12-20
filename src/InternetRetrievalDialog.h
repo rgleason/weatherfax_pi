@@ -95,6 +95,7 @@ public:
     void OnRetrieve( wxMouseEvent& event ) { wxCommandEvent evt; OnRetrieve(evt); }
     void OnRetrieve( wxCommandEvent& event );
     void OnClose( wxCommandEvent& event );
+    bool Show(bool show = true) override;
 
     bool HasServer(wxString server);
     bool HasRegion(wxString region);

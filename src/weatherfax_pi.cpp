@@ -196,6 +196,7 @@ void weatherfax_pi::RearrangeWindow()
     SetColorScheme(PI_ColorScheme());
 
     m_pWeatherFax->Fit();
+    WindowScaling::KeepOnScreen(m_pWeatherFax);
 }
 
 void weatherfax_pi::OnToolbarToolCallback(int id)
@@ -217,23 +218,22 @@ void weatherfax_pi::OnToolbarToolCallback(int id)
         m_pWeatherFax->Move(wxPoint(m_weatherfax_dialog_x, m_weatherfax_dialog_y));
     }
 
-    m_pWeatherFax->Show(!m_pWeatherFax->IsShown());
-
-    if(!m_pWeatherFax->IsShown()) {
-        m_pWeatherFax->m_SchedulesDialog.Hide();
-        m_pWeatherFax->m_InternetRetrievalDialog.Hide();
-    }
+    if(m_pWeatherFax->IsShownOrActive())
+        m_pWeatherFax->HideAll();
+    else
+        m_pWeatherFax->Show(true);
 
     RearrangeWindow();
 
     wxPoint p = m_pWeatherFax->GetPosition();
     m_pWeatherFax->Move(0,0);        // workaround for gtk autocentre dialog behavior
     m_pWeatherFax->Move(p);
+    WindowScaling::KeepOnScreen(m_pWeatherFax);
 }
 
 bool weatherfax_pi::RenderOverlay(wxDC &dc, PlugIn_ViewPort *vp)
 {
-    if(!m_pWeatherFax || !m_pWeatherFax->IsShown())
+    if(!m_pWeatherFax || !m_pWeatherFax->IsShownOrActive())
         return true;
 
     for(unsigned int i=0; i<m_pWeatherFax->m_lFaxes->GetCount(); i++)
@@ -248,7 +248,7 @@ bool weatherfax_pi::RenderGLOverlay(wxGLContext *pcontext, PlugIn_ViewPort *vp)
     piDC pidc;
     pidc.SetVP(vp);
 
-    if(!m_pWeatherFax || !m_pWeatherFax->IsShown())
+    if(!m_pWeatherFax || !m_pWeatherFax->IsShownOrActive())
         return true;
 
     for(unsigned int i=0; i<m_pWeatherFax->m_lFaxes->GetCount(); i++)
@@ -415,6 +415,7 @@ void weatherfax_pi::ShowPreferencesDialog( wxWindow* parent )
     dialog->m_tExportSoundingDatum->SetValue(m_sExportSoundingDatum);
 
     WindowScaling::Prepare(dialog);
+    WindowScaling::MakeMovable(dialog);
 
     if(dialog->ShowModal() == wxID_OK)
     {

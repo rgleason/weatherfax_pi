@@ -102,6 +102,7 @@ public:
     void OnClearCaptures( wxCommandEvent& event );
     void OnExternalCommandChoice( wxCommandEvent& event );
     void OnClose( wxCommandEvent& event );
+    bool Show(bool show = true) override;
 
     bool HasStation(wxString station);
     bool AnyFrequency(Schedule *s);

@@ -97,7 +97,7 @@ public:
     void OnGoto( wxCommandEvent& event );
     void OnDelete( wxCommandEvent& event );
     void OnExport( wxCommandEvent& event );
-    void OnPreferences( wxCommandEvent& event ) { m_weatherfax_pi.ShowPreferencesDialog( this ); }
+    void OnPreferences( wxCommandEvent& event );
     void OnClose( wxCommandEvent& event ) { Hide(); }
     void OnCapture( wxCommandEvent& event );
     void OnSchedules( wxCommandEvent& event );
@@ -117,9 +117,21 @@ public:
     void StopDecoder(WeatherFaxWizard *wizard);
     void SetDayBackground();
 
+    // On Android one window is shown at a time: a dialog opened from the
+    // main window takes the screen and the main window comes back when it
+    // is hidden. Elsewhere the dialog is simply shown.
+    void ShowDialogAlone(wxDialog *dialog);
+    void DialogHidden(wxDialog *dialog);
+    // shown, or hidden for a dialog shown alone
+    bool IsShownOrActive() const;
+    void HideAll();
+
     WeatherFaxImageCoordinateList m_BuiltinCoords, m_UserCoords;
 
     std::vector<WeatherFaxImage*>m_Faxes;
+    // the dialog shown alone (declared before the dialogs, which may tell
+    // this window they are hidden as they are destroyed)
+    wxDialog *m_activeDialog = nullptr;
     SchedulesDialog m_SchedulesDialog;
     InternetRetrievalDialog m_InternetRetrievalDialog;
 

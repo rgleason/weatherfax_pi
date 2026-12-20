@@ -369,6 +369,7 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
     WindowScaling::PrepareMenu(m_menu3, this);
     WindowScaling::PrepareMenu(m_menu4, this);
     Fit();
+    WindowScaling::MakeMovable(this);
 }
 
 void WeatherFax::SetDayBackground()
@@ -445,6 +446,7 @@ static void SaveCoordinatesToXml(WeatherFaxImageCoordinateList &coords, wxString
 
 WeatherFax::~WeatherFax()
 {
+    m_activeDialog = nullptr;
     SaveCoordinatesToXml(m_BuiltinCoords, _T("CoordinateSets.xml"));
     SaveCoordinatesToXml(m_UserCoords, _T("UserCoordinateSets.xml"));
 
@@ -1036,13 +1038,59 @@ void WeatherFax::OnCapture( wxCommandEvent& event )
 void WeatherFax::OnSchedules( wxCommandEvent& event )
 {
     m_SchedulesDialog.Load();
-    m_SchedulesDialog.Show();
+    ShowDialogAlone(&m_SchedulesDialog);
 }
 
 void WeatherFax::OnInternet( wxCommandEvent& event )
 {
     m_InternetRetrievalDialog.Load();
-    m_InternetRetrievalDialog.Show();
+    ShowDialogAlone(&m_InternetRetrievalDialog);
+}
+
+void WeatherFax::OnPreferences( wxCommandEvent& event )
+{
+#ifdef __OCPN__ANDROID__
+    WeatherFaxBase::Show(false);  // one window at a time
+#endif
+    m_weatherfax_pi.ShowPreferencesDialog( this );
+#ifdef __OCPN__ANDROID__
+    WeatherFaxBase::Show(true);
+#endif
+}
+
+void WeatherFax::ShowDialogAlone(wxDialog *dialog)
+{
+#ifdef __OCPN__ANDROID__
+    // WeatherFaxBase::Show: the audio capture wizards stay as they are
+    m_activeDialog = dialog;
+    WeatherFaxBase::Show(false);
+    dialog->Move(wxGetClientDisplayRect().GetPosition());
+    WindowScaling::GrowTo(dialog, 1.0);
+#endif
+    dialog->Show();
+    dialog->Raise();
+}
+
+void WeatherFax::DialogHidden(wxDialog *dialog)
+{
+    if (!m_activeDialog || m_activeDialog != dialog)
+        return;
+    m_activeDialog = nullptr;
+    WeatherFaxBase::Show(true);
+    Raise();
+}
+
+bool WeatherFax::IsShownOrActive() const
+{
+    return IsShown() || (m_activeDialog && m_activeDialog->IsShown());
+}
+
+void WeatherFax::HideAll()
+{
+    m_activeDialog = nullptr;  // so hiding it does not bring this back
+    m_SchedulesDialog.Hide();
+    m_InternetRetrievalDialog.Hide();
+    Show(false);
 }
 
 void WeatherFax::OnAbout( wxCommandEvent& event )

@@ -51,10 +51,6 @@ InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi,
       m_bDisableFilter(true), m_bRebuilding(false)
 {
     WindowScaling::Prepare(this);
-#ifdef __OCPN__ANDROID__
-    wxSize s = ::wxGetDisplaySize();
-    SetSize(0, 0, s.x, s.y-40);
-#endif
     m_panel8->Fit();
 
 }
@@ -597,6 +593,7 @@ public:
 void InternetRetrievalDialog::OnRetrieve( wxCommandEvent& event )
 {
     int count = 0;
+    size_t faxes = m_weatherfax_pi.m_pWeatherFax->m_Faxes.size();
     for(int i=0; i < m_lUrls->GetItemCount(); i++) {
         FaxUrl *faxurl = reinterpret_cast<FaxUrl*>
             (wxUIntToPtr(m_lUrls->GetItemData(i)));
@@ -727,6 +724,24 @@ Use existing file?"), _("Weather Fax"), wxYES | wxNO | wxCANCEL);
                                       _T("")), _("Weather Fax"), wxOK | wxICON_INFORMATION);
         mdlg.ShowModal();
     }
+
+#ifdef __OCPN__ANDROID__
+    // a fax was added: go back to the main window and the chart to see it
+    if(m_weatherfax_pi.m_pWeatherFax->m_Faxes.size() > faxes)
+        Hide();
+#else
+    (void)faxes;
+#endif
+}
+
+bool InternetRetrievalDialog::Show(bool show)
+{
+    bool changed = InternetRetrievalDialogBase::Show(show);
+    // every way of closing ends here: bring back the main window if this
+    // dialog had the screen to itself
+    if (!show && m_weatherfax_pi.m_pWeatherFax)
+        m_weatherfax_pi.m_pWeatherFax->DialogHidden(this);
+    return changed;
 }
 
 void InternetRetrievalDialog::OnClose( wxCommandEvent& event )

@@ -55,10 +55,6 @@ SchedulesDialog::SchedulesDialog( weatherfax_pi &_weatherfax_pi, wxWindow* paren
     m_fpSound->Disable();
 #endif
     WindowScaling::Prepare(this);
-#ifdef __OCPN__ANDROID__
-    wxSize s = ::wxGetDisplaySize();
-    SetSize(0, 0, s.x, s.y-40);
-#endif
 }
 
 SchedulesDialog::~SchedulesDialog()
@@ -577,6 +573,16 @@ void SchedulesDialog::OnExternalCommandChoice( wxCommandEvent& event )
         m_tExternalConversion->SetValue("sox -b 16 -r 8k -e signed-integer -t raw -c 1 %input");
         break;
     }
+}
+
+bool SchedulesDialog::Show(bool show)
+{
+    bool changed = SchedulesDialogBase::Show(show);
+    // every way of closing ends here: bring back the main window if this
+    // dialog had the screen to itself
+    if (!show && m_weatherfax_pi.m_pWeatherFax)
+        m_weatherfax_pi.m_pWeatherFax->DialogHidden(this);
+    return changed;
 }
 
 void SchedulesDialog::OnClose( wxCommandEvent& event )

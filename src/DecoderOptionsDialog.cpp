@@ -59,6 +59,7 @@ DecoderOptionsDialog::DecoderOptionsDialog(WeatherFaxWizard &wizard)
 
     ConfigureDecoder(true);
     WindowScaling::Prepare(this);
+    WindowScaling::MakeMovable(this);
 }
 
 void DecoderOptionsDialog::OnDone( wxCommandEvent& event )
