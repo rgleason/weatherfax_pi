@@ -155,13 +155,13 @@ private:
     // right (Android draws no title bar with one).
     void CreateAndroidMenuButtons();
     void PopupMenuBelow(wxWindow *button, wxMenu *menu);
+#endif
 
-    // the transparency sliders and Invert in one row, with no box around
-    // them, so the fax list has the room; the row ends in the window's
-    // resize grip
+    // the transparency sliders side by side under their labels, and Invert
+    // at the end of their line, with no box around them, so the fax list
+    // has the room; on Android the row ends in the window's resize grip
     wxBoxSizer *CompactTransparency();
     wxBoxSizer *m_transparencyRow = nullptr;
-#endif
 };
 
 class FaxDecoder;

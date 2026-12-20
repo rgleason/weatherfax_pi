@@ -358,8 +358,8 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
                          ( WeatherFax::OnDownTimer ), NULL, this);
 
     CreateAndroidMenuButtons();
-    m_transparencyRow = CompactTransparency();
 #endif
+    m_transparencyRow = CompactTransparency();
 
     SetDayBackground();
     WindowScaling::Prepare(this);
@@ -559,8 +559,18 @@ void WeatherFax::CreateAndroidMenuButtons()
         GetSizer()->Insert(0, buttons, 0, wxEXPAND);
 }
 
+void WeatherFax::PopupMenuBelow(wxWindow *button, wxMenu *menu)
+{
+    UpdateMenuStates();
+    button->PopupMenu(menu, 0, button->GetSize().y);
+}
+#endif
+
 wxBoxSizer *WeatherFax::CompactTransparency()
 {
+    // The layout has the two sliders one above the other in a box, with
+    // Invert below them. Put them side by side, each under its own label,
+    // with Invert at the end of the line, so the fax list has the room.
     wxStaticBoxSizer *box =
         wxDynamicCast(m_sTransparency->GetContainingSizer(), wxStaticBoxSizer);
     wxSizer *sizer = GetSizer();
@@ -575,28 +585,37 @@ wxBoxSizer *WeatherFax::CompactTransparency()
         return NULL;
 
     wxWindow *controls[] = { m_sTransparency, m_sWhiteTransparency, m_cInvert };
-    wxBoxSizer *row = new wxBoxSizer(wxHORIZONTAL);
     for (wxWindow *control : controls) {
         box->Detach(control);
         control->Reparent(this);
     }
-    row->Add(m_sTransparency, 1, wxALIGN_CENTER_VERTICAL | wxALL, 5);
-    row->Add(m_sWhiteTransparency, 1, wxALIGN_CENTER_VERTICAL | wxALL, 5);
-    row->Add(m_cInvert, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+
+    wxFlexGridSizer *grid = new wxFlexGridSizer(2, 3, 0, 0);
+    grid->AddGrowableCol(0);
+    grid->AddGrowableCol(1);
+    grid->SetFlexibleDirection(wxBOTH);
+    grid->Add(new wxStaticText(this, wxID_ANY, _("Fax transparency")), 0,
+              wxLEFT | wxRIGHT | wxTOP, 5);
+    grid->Add(new wxStaticText(this, wxID_ANY, _("Background")), 0,
+              wxLEFT | wxRIGHT | wxTOP, 5);
+    // Invert's text with the other labels, its check box under it
+    grid->Add(new wxStaticText(this, wxID_ANY, m_cInvert->GetLabel()), 0,
+              wxALIGN_CENTER_HORIZONTAL | wxLEFT | wxRIGHT | wxTOP, 5);
+    m_cInvert->SetLabel(wxEmptyString);
+    grid->Add(m_sTransparency, 0, wxEXPAND | wxALL, 5);
+    grid->Add(m_sWhiteTransparency, 0, wxEXPAND | wxALL, 5);
+    grid->Add(m_cInvert, 0, wxALIGN_CENTER | wxALL, 5);
 
     // the box sizer goes, and with it its static box
     sizer->Detach(box);
     delete box;
+
+    // a row, so that Android can end it with the window's resize grip
+    wxBoxSizer *row = new wxBoxSizer(wxHORIZONTAL);
+    row->Add(grid, 1, wxEXPAND);
     sizer->Insert(index, row, 0, wxEXPAND | wxLEFT | wxRIGHT, 5);
     return row;
 }
-
-void WeatherFax::PopupMenuBelow(wxWindow *button, wxMenu *menu)
-{
-    UpdateMenuStates();
-    button->PopupMenu(menu, 0, button->GetSize().y);
-}
-#endif
 
 void WeatherFax::EnableDisplayControls(bool enable)
 {
