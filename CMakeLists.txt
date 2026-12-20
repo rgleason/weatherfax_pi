@@ -58,7 +58,7 @@ set(LONG_DESCRIPTION "Open image files, decode audio fax to an image, calibrate 
 
 set(VERSION_MAJOR "1")
 set(VERSION_MINOR "10")
-set(VERSION_PATCH "23")
+set(VERSION_PATCH "24")
 set(VERSION_TWEAK "0")
 set(VERSION_DATE "19/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")

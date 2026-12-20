@@ -211,12 +211,15 @@ void Prepare(wxWindow *window) {
 
     // OpenCPN's dialog font, made smaller while the window would not fit on
     // the screen (a phone in portrait), but not below 6/10 of it
+    // (whole points: OpenCPN's wxWidgets on Android has no fractional sizes)
     const wxFont font = DialogFont(window);
     const wxSize available = Available();
-    double size = font.GetFractionalPointSize();
+    const int original = font.GetPointSize();
+    const int smallest = std::max(1, original * 6 / 10);
+    int size = original;
     for (int attempt = 0;; attempt++) {
         wxFont f = font;
-        if (size > 0) f.SetFractionalPointSize(size);
+        if (size > 0 && size != original) f.SetPointSize(size);
         SetFont(window, f);
         layout.Apply(Factor(window));
         window->InvalidateBestSize();
@@ -224,12 +227,12 @@ void Prepare(wxWindow *window) {
 
         wxSize best = window->GetBestSize();
         if ((best.x <= available.x && best.y <= available.y) ||
-            size <= 0 || size <= font.GetFractionalPointSize() * 0.6 ||
-            attempt >= 8)
+            size <= smallest || attempt >= 8)
             break;
         double shrink = std::min((double)available.x / best.x,
                                  (double)available.y / best.y);
-        size *= std::max(0.8, std::min(0.95, shrink));
+        int next = (int)(size * std::max(0.8, std::min(0.95, shrink)));
+        size = std::max(smallest, std::min(next, size - 1));
     }
 
 #ifdef __OCPN__ANDROID__
