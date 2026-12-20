@@ -54,28 +54,52 @@ SchedulesDialog::SchedulesDialog( weatherfax_pi &_weatherfax_pi, wxWindow* paren
     m_cbSound->Disable();
     m_fpSound->Disable();
 #endif
+    m_information = m_staticText33->GetLabel();
+    // FitLayout depends on the font, so it is redone each time Prepare()
+    // tries one
+    WindowScaling::Prepare(this, [this]() { FitLayout(); });
+}
+
+void SchedulesDialog::FitLayout()
+{
+    // the Stations list: wide enough for the names with the scroll bar,
+    // and at least three whole rows high
+    m_lStations->SetMinSize(wxDefaultSize);
+    m_lStations->InvalidateBestSize();
+    wxSize best = m_lStations->GetBestSize();
+    int width = GetCharWidth() * 12;
+    for(unsigned int i=0; i < m_lStations->GetCount(); i++)
+        width = wxMax(width, m_lStations->GetTextExtent(m_lStations->GetString(i)).x);
+    int h = m_lStations->GetCharHeight();
+#ifdef __OCPN__ANDROID__
+    // the heights of the style sheet's rows and scroll bars
+    int row = h * 3 / 2, bar = h * 11 / 10;
+#else
+    int row = h + 4, bar = wxSystemSettings::GetMetric(wxSYS_VSCROLL_X, this);
+#endif
+    m_lStations->SetMinSize(wxSize(wxMax(best.x, width + bar + h),
+                                   wxMax(best.y, 3 * row + h / 2)));
+    // and not limited to fewer rows by the layout's maximum height
+    wxSize max = m_lStations->GetMaxSize();
+    if(max.y != wxDefaultCoord && max.y < 3 * row + h / 2)
+        m_lStations->SetMaxSize(wxSize(max.x, 3 * row + h / 2));
+
 #ifdef __OCPN__ANDROID__
     // On a phone the dialog was as wide as the longest line of the
     // Information page, and as the four boxes of the Filter page side by
     // side: wrap the text to the screen, and put the boxes in two columns
-    // when four do not fit across it. Both depend on the font, so they
-    // are redone each time Prepare() tries one.
-    const wxString information = m_staticText33->GetLabel();
-    WindowScaling::Prepare(this, [this, information]() {
-        const int width = WindowScaling::UsableArea().width;
-        m_staticText33->SetLabel(information);
-        m_staticText33->Wrap(width * 3 / 4);
+    // when four do not fit across it.
+    const int screen = WindowScaling::UsableArea().width;
+    m_staticText33->SetLabel(m_information);
+    m_staticText33->Wrap(screen * 3 / 4);
 
-        wxFlexGridSizer *filter = wxDynamicCast(m_panel1->GetSizer(), wxFlexGridSizer);
-        if (filter) {
-            filter->SetRows(0);
-            filter->SetCols(4);
-            if (filter->GetMinSize().x > width * 3 / 4)
-                filter->SetCols(2);
-        }
-    });
-#else
-    WindowScaling::Prepare(this);
+    wxFlexGridSizer *filter = wxDynamicCast(m_panel1->GetSizer(), wxFlexGridSizer);
+    if (filter) {
+        filter->SetRows(0);
+        filter->SetCols(4);
+        if (filter->GetMinSize().x > screen * 3 / 4)
+            filter->SetCols(2);
+    }
 #endif
 }
 
@@ -267,6 +291,21 @@ void SchedulesDialog::Load(bool force)
             it != stationlist.end(); it++)
             if(m_lStations->GetString(i) == *it)
                 m_lStations->SetSelection(i);
+
+    // with no station chosen (the first time) the list of faxes is empty:
+    // choose the first station
+    bool anystation = false;
+    for(unsigned int i=0; i < m_lStations->GetCount(); i++)
+        if(m_lStations->IsSelected(i))
+            anystation = true;
+    if(!anystation && m_lStations->GetCount())
+        m_lStations->SetSelection(0);
+
+    // the stations are loaded now: fit the list to their names
+    FitLayout();
+    m_notebook1->InvalidateBestSize();
+    m_panel1->Layout();
+    Layout();
 
     for(std::list<wxString>::iterator it = capturelist.begin();
         it != capturelist.end(); it++) {

@@ -41,6 +41,15 @@
 #include "WeatherFax.h"
 #include "WindowScaling.h"
 
+static void SelectFirstIfNone(wxListBox *list)
+{
+    for(unsigned int i=0; i < list->GetCount(); i++)
+        if(list->IsSelected(i))
+            return;
+    if(list->GetCount())
+        list->SetSelection(0);
+}
+
 InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
 #ifndef __WXOSX__
     : InternetRetrievalDialogBase( parent ),
@@ -51,13 +60,74 @@ InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi,
       m_bLoaded(false), m_bDisableServers(false), m_bDisableRegions(false),
       m_bDisableFilter(true), m_bRebuilding(false)
 {
-    WindowScaling::Prepare(this);
+    MoveBoatPositionUp();
+
+    // on a touch screen, several faxes, servers and regions can be chosen
+    // by tapping or dragging over them; the Selected button follows the
+    // faxes chosen
+    WindowScaling::MultiSelectByTouch(m_lUrls, [this]() {
+        m_bRetrieveSelected->Enable(m_lUrls->GetSelectedItemCount() != 0);
+    });
+    WindowScaling::MultiSelectByTouch(m_lServers);
+    WindowScaling::MultiSelectByTouch(m_lRegions);
+
+    // the column widths follow the list's width
+    m_lUrls->Bind(wxEVT_SIZE, [this](wxSizeEvent &event) {
+        event.Skip();
+        FitColumns();
+    });
+
+    // All and None over the Servers and Regions lists: as low as they can
+    // be and still be tapped, so the lists have the room
+    WindowScaling::Prepare(this, [this]() {
+        wxWindow *buttons[] = { m_bAllServers, m_bNoServers,
+                                m_bAllRegions1, m_bNoRegions1 };
+        for (wxWindow *button : buttons)
+            WindowScaling::MakeCompact(button);
+    });
     m_panel8->Fit();
 #ifdef __OCPN__ANDROID__
     // FitToWindow() places the divider: do not let the layout's fixed
     // 311 pixels replace it on the first idle event
     m_splitter1->Disconnect( wxEVT_IDLE, wxIdleEventHandler( InternetRetrievalDialogBase::m_splitter1OnIdle ), NULL, this );
 #endif
+}
+
+void InternetRetrievalDialog::MoveBoatPositionUp()
+{
+    // The Retrieve box is a grid of three columns, the third empty:
+    //   Scheduled | Selected, Lat, Lon, Boat Position | Reset, Close | X
+    // Put the line of Boat Position and Reset (with its empty third cell)
+    // under Scheduled and Selected, above Lat and Lon.
+    wxSizer *grid = m_bBoatPosition->GetContainingSizer();
+    if(!grid || m_bReset->GetContainingSizer() != grid ||
+       m_tContainsLat->GetContainingSizer() != grid)
+        return;
+
+    int boat = -1, lat = -1;
+    wxSizerItemList &items = grid->GetChildren();
+    for(size_t i = 0; i < items.GetCount(); i++) {
+        if(items[i]->GetWindow() == m_bBoatPosition) boat = i;
+        if(items[i]->GetWindow() == m_tContainsLat) lat = i;
+    }
+    // Boat Position, Reset and the empty cell after them, all below Lat
+    if(boat < 0 || lat < 0 || boat < lat || boat + 2 >= (int)items.GetCount() ||
+       items[boat + 1]->GetWindow() != m_bReset || !items[boat + 2]->IsSpacer())
+        return;
+
+    wxSizerItem *b = items[boat], *r = items[boat + 1], *e = items[boat + 2];
+    int flags[] = { b->GetFlag(), r->GetFlag(), e->GetFlag() };
+    int borders[] = { b->GetBorder(), r->GetBorder(), e->GetBorder() };
+    int proportions[] = { b->GetProportion(), r->GetProportion(), e->GetProportion() };
+    wxSize spacer = e->GetSpacer();
+
+    grid->Detach(boat + 2);  // the spacer: deleted
+    grid->Detach(m_bReset);
+    grid->Detach(m_bBoatPosition);
+
+    grid->Insert(lat, m_bBoatPosition, proportions[0], flags[0], borders[0]);
+    grid->Insert(lat + 1, m_bReset, proportions[1], flags[1], borders[1]);
+    grid->Insert(lat + 2, spacer.x, spacer.y, proportions[2], flags[2], borders[2]);
 }
 
 InternetRetrievalDialog::~InternetRetrievalDialog()
@@ -185,6 +255,9 @@ void InternetRetrievalDialog::Load(bool force)
             it != serverlist.end(); it++)
             if(m_lServers->GetString(i) == *it)
                 m_lServers->SetSelection(i);
+    // with no server chosen (the first time) nothing is listed: choose the
+    // first one
+    SelectFirstIfNone(m_lServers);
 
     RebuildRegions();
     for(unsigned int i=0; i < m_lRegions->GetCount(); i++)
@@ -192,6 +265,8 @@ void InternetRetrievalDialog::Load(bool force)
             it != regionlist.end(); it++)
             if(m_lRegions->GetString(i) == *it)
                 m_lRegions->SetSelection(i);
+    // and the same for the regions (of the servers chosen)
+    SelectFirstIfNone(m_lRegions);
 
     for(std::list<wxString>::iterator it = scheduledlist.begin();
         it != scheduledlist.end(); it++)
@@ -973,13 +1048,56 @@ void InternetRetrievalDialog::RebuildList()
     m_bRetrieveScheduled->Enable(enable);
     m_bRetrieveSelected->Enable(m_lUrls->GetSelectedItemCount() != 0);
 
-    m_lUrls->SetColumnWidth(SCHEDULED, wxLIST_AUTOSIZE);
-    m_lUrls->SetColumnWidth(SERVER, wxLIST_AUTOSIZE);
-    m_lUrls->SetColumnWidth(REGION, wxLIST_AUTOSIZE);
-    m_lUrls->SetColumnWidth(CONTENTS, wxLIST_AUTOSIZE);
-    m_lUrls->SetColumnWidth(MAP_AREA, wxLIST_AUTOSIZE);
+    MeasureColumns();
+    FitColumns();
 
     m_bRebuilding = false;
+}
+
+void InternetRetrievalDialog::MeasureColumns()
+{
+    // the width each column needs for its heading and its longest entry
+    // (wxLIST_AUTOSIZE did not give Contents its width on Android)
+    const wxString headings[] = { _("Scheduled"), _("Server"), _("Region"),
+                                  _("Contents"), _("Map Area") };
+    const int padding = m_lUrls->GetCharWidth() * 2;
+    m_columnWidths.assign(MAP_AREA + 1, 0);
+    for(int c = SCHEDULED; c <= MAP_AREA; c++)
+        m_columnWidths[c] = m_lUrls->GetTextExtent(headings[c]).x + padding;
+
+    for(std::list<FaxUrl*>::iterator it = m_InternetRetrieval.begin();
+        it != m_InternetRetrieval.end(); it++) {
+        if((*it)->Filtered)
+            continue;
+        const wxString texts[] = { wxEmptyString, (*it)->Server, (*it)->Region,
+                                   (*it)->Contents, (*it)->Area.AreaDescription() };
+        for(int c = SERVER; c <= MAP_AREA; c++)
+            m_columnWidths[c] = wxMax(m_columnWidths[c],
+                                      m_lUrls->GetTextExtent(texts[c]).x + padding);
+    }
+}
+
+void InternetRetrievalDialog::FitColumns()
+{
+    if(m_columnWidths.size() != MAP_AREA + 1)
+        return;
+
+    // Every column as wide as it needs, but Map Area, the least important,
+    // gives up its width first when they do not all fit across the list:
+    // down to its heading, and the rest of it is scrolled to.
+    std::vector<int> widths = m_columnWidths;
+    int others = 0;
+    for(int c = SCHEDULED; c < MAP_AREA; c++)
+        others += widths[c];
+    const int available = m_lUrls->GetClientSize().x;
+    const int heading = m_lUrls->GetTextExtent(_("Map Area")).x +
+        m_lUrls->GetCharWidth() * 2;
+    if(available > 0 && others + widths[MAP_AREA] > available)
+        widths[MAP_AREA] = wxMax(heading, available - others);
+
+    for(int c = SCHEDULED; c <= MAP_AREA; c++)
+        if(m_lUrls->GetColumnWidth(c) != widths[c])
+            m_lUrls->SetColumnWidth(c, widths[c]);
 }
 
 void InternetRetrievalDialog::UpdateItem(long index)

@@ -106,6 +106,14 @@ public:
     void UpdateItem(long index);
 
 private:
+    // Boat Position and Reset above Lat and Lon, under Scheduled and Selected
+    void MoveBoatPositionUp();
+
+    // the list's columns: their widths for their contents, then fitted to
+    // the list, Map Area narrowed first
+    void MeasureColumns();
+    void FitColumns();
+    std::vector<int> m_columnWidths;
 
     void StopExternalProcess();
 #ifdef __OCPN__ANDROID__

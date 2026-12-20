@@ -126,6 +126,13 @@ private:
 
     void StopExternalProcess();
 
+    // the layouts that depend on the font or on the stations loaded: the
+    // Stations list as wide as the longest name and at least three rows
+    // high, and on Android the Information text and the Filter page
+    // fitted to the screen
+    void FitLayout();
+    wxString m_information;
+
     weatherfax_pi &m_weatherfax_pi;
 
     std::list<Schedule*> m_Schedules;

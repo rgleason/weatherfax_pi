@@ -64,10 +64,28 @@ void MakeMovable(wxWindow *window);
 
 // on Android, a grip for the window's bottom right corner: dragging it
 // resizes top (not smaller than its sizer's minimum, not off the screen).
-// Add it to a sizer of parent; call after Prepare(top), as it takes top's
-// font, and before MakeMovable(top). Elsewhere, where windows have borders
-// to resize by, nullptr.
+// Add it to a sizer of parent; call before Prepare(top), which sizes it
+// to the font and counts it when fitting top to the screen, and before
+// MakeMovable(top). Elsewhere, where windows have borders to resize by,
+// nullptr.
 wxWindow *MakeResizeGrip(wxWindow *parent, wxWindow *top);
+
+// a button only a little taller than its text, for a row of small buttons
+// where space is short: on Android, where the style sheet makes buttons
+// tall enough for a finger with room to spare, less padding; on every
+// platform, the minimum size the layout fixed for it (wxFIXED_MINSIZE, at
+// the toolkit's font and then scaled up) is dropped, so it is sized to its
+// text. Call from Prepare's adjust, as it depends on the font.
+void MakeCompact(wxWindow *button);
+
+// On Android, let a finger select several rows of a list (wxListBox or a
+// report wxListCtrl that allows several): a tap toggles a row, keeping
+// the others, and a drag over rows selects them all. Qt's usual mode for
+// these needs Ctrl or Shift, which a touch screen does not have. changed,
+// if given, is called (later, from the event loop) whenever the selection
+// changes, as a drag may not send the wx selection events. Elsewhere,
+// nothing.
+void MultiSelectByTouch(wxWindow *list, const std::function<void()> &changed = nullptr);
 
 // a menu popped up from a prepared window: on Android, its font and
 // spacing (desktop menus are native and already follow the screen)

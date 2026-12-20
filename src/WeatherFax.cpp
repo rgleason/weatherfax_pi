@@ -361,18 +361,22 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
 #endif
     m_transparencyRow = CompactTransparency();
 
+#ifdef __OCPN__ANDROID__
+    // before Prepare, so that the window is fit to the screen with it: added
+    // after, it made the slider line wider than the window, which then cut
+    // off the end of the line, Invert and the grip
+    if (m_transparencyRow) {
+        wxWindow *grip = WindowScaling::MakeResizeGrip(this, this);
+        if (grip) m_transparencyRow->Add(grip, 0, wxALIGN_BOTTOM);
+    }
+#endif
+
     SetDayBackground();
     WindowScaling::Prepare(this);
     WindowScaling::PrepareMenu(m_menu1, this);
     WindowScaling::PrepareMenu(m_menu2, this);
     WindowScaling::PrepareMenu(m_menu3, this);
     WindowScaling::PrepareMenu(m_menu4, this);
-#ifdef __OCPN__ANDROID__
-    if (m_transparencyRow) {
-        wxWindow *grip = WindowScaling::MakeResizeGrip(this, this);
-        if (grip) m_transparencyRow->Add(grip, 0, wxALIGN_BOTTOM);
-    }
-#endif
     Fit();
 #ifdef __OCPN__ANDROID__
     // Opened at the size the layout was drawn for; after that the window

@@ -32,7 +32,9 @@
 #include "ocpn_plugin.h"
 
 #ifdef __OCPN__ANDROID__
+#include <QAbstractItemView>
 #include <QEvent>
+#include <QItemSelectionModel>
 #include <QMainWindow>
 #include <QMenu>
 #include <QObject>
@@ -46,6 +48,26 @@ namespace {
 
 // the height of a line of dialog text on a 96 dpi screen, in pixels
 const double REFERENCE_CHAR_HEIGHT = 16.0;
+
+// the name of the resize grips MakeResizeGrip makes
+const char *const GRIP_NAME = "WindowScalingResizeGrip";
+
+// size a window's resize grips to its font: twice as large as its text,
+// a fingertip. Their sizes are not in the layout's saved sizes, so this
+// is done each time the font is set, after those are scaled.
+void SizeGrips(wxWindow *window, wxWindow *top) {
+    for (wxWindow *child : window->GetChildren()) {
+        if (child->IsTopLevel()) continue;
+        if (child->GetName() == GRIP_NAME) {
+            wxFont font = top->GetFont();
+            font.SetPointSize(std::max(font.GetPointSize() * 2, 1));
+            child->SetFont(font);
+            int h = top->GetCharHeight() * 2;
+            child->SetMinSize(wxSize(h, h));
+        } else
+            SizeGrips(child, top);
+    }
+}
 
 // wxSizer keeps the minimum size given to SetMinSize() in a protected
 // member with no getter; reach it through a member pointer
@@ -290,6 +312,7 @@ void Prepare(wxWindow *window, const std::function<void()> &adjust) {
         window->GetHandle()->setStyleSheet(StyleSheet(window->GetCharHeight()));
 #endif
         layout.Apply(Factor(window));
+        SizeGrips(window, window);
         InvalidateBestSizes(window);
         if (adjust) adjust();
         window->Layout();
@@ -434,8 +457,6 @@ private:
     wxSize m_origin;
 };
 
-const char *const GRIP_NAME = "WindowScalingResizeGrip";
-
 // can a touch on this control move the window? not on controls that take
 // touches themselves, nor on drawing areas such as the wizard's image
 bool IsBackground(wxWindow *w, wxWindow *top) {
@@ -474,14 +495,10 @@ void MakeMovable(wxWindow *window) {
 wxWindow *MakeResizeGrip(wxWindow *parent, wxWindow *top) {
 #ifdef __OCPN__ANDROID__
     // a triangle in the corner, as large as a fingertip
+    // sized by Prepare(top), with the font it gives the window
     wxStaticText *grip = new wxStaticText(
         parent, wxID_ANY, wxString::FromUTF8("\xE2\x97\xA2"), wxDefaultPosition,
         wxDefaultSize, wxALIGN_RIGHT, GRIP_NAME);
-    wxFont font = top->GetFont();
-    font.SetPointSize(std::max(font.GetPointSize() * 2, 1));
-    grip->SetFont(font);
-    int h = top->GetCharHeight() * 2;
-    grip->SetMinSize(wxSize(h, h));
     grip->SetForegroundColour(wxColour(120, 120, 120));
     new ResizeFilter(grip->GetHandle(), top);
     return grip;
@@ -489,6 +506,35 @@ wxWindow *MakeResizeGrip(wxWindow *parent, wxWindow *top) {
     (void)parent;
     (void)top;
     return nullptr;
+#endif
+}
+
+void MakeCompact(wxWindow *button) {
+    button->SetMinSize(wxDefaultSize);
+#ifdef __OCPN__ANDROID__
+    // a little taller than a line of text: still a finger's height
+    int h = button->GetCharHeight();
+    button->GetHandle()->setStyleSheet(
+        QString("QPushButton { padding: 1px %1px; min-height: %2px; }")
+            .arg(h / 3)
+            .arg(h * 11 / 10));
+#endif
+    button->InvalidateBestSize();
+}
+
+void MultiSelectByTouch(wxWindow *list, const std::function<void()> &changed) {
+#ifdef __OCPN__ANDROID__
+    QAbstractItemView *view = qobject_cast<QAbstractItemView *>(list->GetHandle());
+    if (!view) return;
+    view->setSelectionMode(QAbstractItemView::MultiSelection);
+    if (changed && view->selectionModel()) {
+        std::function<void()> call = changed;
+        QObject::connect(view->selectionModel(), &QItemSelectionModel::selectionChanged,
+                         view, [list, call]() { list->CallAfter(call); });
+    }
+#else
+    (void)list;
+    (void)changed;
 #endif
 }
 
