@@ -31,6 +31,7 @@
 #include <wx/wfstream.h>
 #include <wx/arrstr.h>
 
+#include <algorithm>
 #include <list>
 
 #include "tinyxml.h"
@@ -52,7 +53,11 @@ InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi,
 {
     WindowScaling::Prepare(this);
     m_panel8->Fit();
-
+#ifdef __OCPN__ANDROID__
+    // FitToWindow() places the divider: do not let the layout's fixed
+    // 311 pixels replace it on the first idle event
+    m_splitter1->Disconnect( wxEVT_IDLE, wxIdleEventHandler( InternetRetrievalDialogBase::m_splitter1OnIdle ), NULL, this );
+#endif
 }
 
 InternetRetrievalDialog::~InternetRetrievalDialog()
@@ -734,8 +739,76 @@ Use existing file?"), _("Weather Fax"), wxYES | wxNO | wxCANCEL);
 #endif
 }
 
+#ifdef __OCPN__ANDROID__
+namespace {
+
+// The boxes below the fax list (Retrieve, Servers, Regions) in this many
+// columns: three side by side as drawn, fewer on a narrow screen. The
+// lists' columns and rows take any spare room.
+void SetColumns(wxFlexGridSizer *sizer, int cols)
+{
+    const int count = (int)sizer->GetItemCount();
+    for (int c = 0; c < 3; c++)
+        if (sizer->IsColGrowable(c)) sizer->RemoveGrowableCol(c);
+    for (int r = 0; r < 3; r++)
+        if (sizer->IsRowGrowable(r)) sizer->RemoveGrowableRow(r);
+
+    sizer->SetCols(cols);
+    sizer->SetFlexibleDirection(wxBOTH);
+    const int rows = (count + cols - 1) / cols;
+    if (cols == 1) {
+        sizer->AddGrowableCol(0);
+        for (int r = 1; r < rows; r++) sizer->AddGrowableRow(r);
+    } else {
+        for (int c = 0; c < cols; c++)
+            if (c > 0 || cols == 2) sizer->AddGrowableCol(c);
+        for (int r = 0; r < rows; r++) sizer->AddGrowableRow(r);
+    }
+}
+
+}  // namespace
+
+// The window has been given the screen: fit the boxes below the fax list
+// into its width, and move the divider so they are all above the bottom
+// edge, the fax list taking the rest. Without this, the server and region
+// lists were as wide as their longest name and the list kept a fixed 311
+// pixels, so the controls ran off the screen.
+void InternetRetrievalDialog::FitToWindow()
+{
+    wxFlexGridSizer *boxes = wxDynamicCast(m_panel8->GetSizer(), wxFlexGridSizer);
+    if (!boxes)
+        return;
+
+    // the lists scroll rather than widen for long names
+    wxSize list(GetCharWidth() * 10, GetCharHeight() * 4);
+    m_lServers->SetMinSize(list);
+    m_lRegions->SetMinSize(list);
+
+    Layout();
+    wxSize area = m_splitter1->GetClientSize();
+    for (int cols = 3; cols >= 1; cols--) {
+        SetColumns(boxes, cols);
+        if (boxes->GetMinSize().x <= area.x)
+            break;
+    }
+    m_panel8->Layout();
+
+    int top = area.y - boxes->GetMinSize().y - m_splitter1->GetSashSize();
+    int least = std::max(m_splitter1->GetMinimumPaneSize(), GetCharHeight() * 4);
+    m_splitter1->SetSashPosition(std::max(top, least));
+    Layout();
+}
+#endif
+
 bool InternetRetrievalDialog::Show(bool show)
 {
+#ifdef __OCPN__ANDROID__
+    if (show) {
+        FitToWindow();
+        // and again once Qt has shown the window at its final size
+        CallAfter(&InternetRetrievalDialog::FitToWindow);
+    }
+#endif
     bool changed = InternetRetrievalDialogBase::Show(show);
     // every way of closing ends here: bring back the main window if this
     // dialog had the screen to itself

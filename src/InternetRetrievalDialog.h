@@ -108,6 +108,9 @@ public:
 private:
 
     void StopExternalProcess();
+#ifdef __OCPN__ANDROID__
+    void FitToWindow();
+#endif
 
     weatherfax_pi &m_weatherfax_pi;
 

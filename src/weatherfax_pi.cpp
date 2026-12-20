@@ -74,7 +74,7 @@ int weatherfax_pi::Init(void)
 #else
 
     m_leftclick_tool_id  = InsertPlugInTool ("", _img_weatherfax, _img_weatherfax, wxITEM_NORMAL,
-         _("Weatherfax"), _T(""), NULL, WATCHDOG_TOOL_POSITION, 0, this);
+         _("Weatherfax"), _T(""), NULL, WEATHERFAX_TOOL_POSITION, 0, this);
 
 //    m_leftclick_tool_id  = InsertPlugInTool(_T("WeatherFax"), _img_weatherfax,
 //                                            _img_weatherfax, wxITEM_NORMAL,

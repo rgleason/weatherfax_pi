@@ -14,7 +14,6 @@
 #include "WindowScaling.h"
 
 #include <algorithm>
-#include <memory>
 #include <vector>
 
 #include <wx/dialog.h>
@@ -31,7 +30,10 @@
 #include "ocpn_plugin.h"
 
 #ifdef __OCPN__ANDROID__
+#include <QEvent>
+#include <QMainWindow>
 #include <QMenu>
+#include <QObject>
 #include <QString>
 #include <QWidget>
 #endif
@@ -133,6 +135,14 @@ void SetFont(wxWindow *window, const wxFont &base) {
         if (!child->IsTopLevel()) SetFont(child, base);
 }
 
+// forget the sizes the window and its controls measured themselves at, so
+// the next layout asks them again (after the style sheet changed them)
+void InvalidateBestSizes(wxWindow *window) {
+    window->InvalidateBestSize();
+    for (wxWindow *child : window->GetChildren())
+        if (!child->IsTopLevel()) InvalidateBestSizes(child);
+}
+
 wxFont DialogFont(wxWindow *window) {
     // the font OpenCPN gives its own dialogs: the user's choice, and on
     // Android scaled for the screen
@@ -221,8 +231,14 @@ void Prepare(wxWindow *window) {
         wxFont f = font;
         if (size > 0 && size != original) f.SetPointSize(size);
         SetFont(window, f);
+#ifdef __OCPN__ANDROID__
+        // the style sheet sets the padding and heights of buttons, check
+        // boxes and sliders: measure the controls with it, or a button is
+        // given less height than Qt draws it with and its text is cut off
+        window->GetHandle()->setStyleSheet(StyleSheet(window->GetCharHeight()));
+#endif
         layout.Apply(Factor(window));
-        window->InvalidateBestSize();
+        InvalidateBestSizes(window);
         window->Layout();
 
         wxSize best = window->GetBestSize();
@@ -234,10 +250,6 @@ void Prepare(wxWindow *window) {
         int next = (int)(size * std::max(0.8, std::min(0.95, shrink)));
         size = std::max(smallest, std::min(next, size - 1));
     }
-
-#ifdef __OCPN__ANDROID__
-    window->GetHandle()->setStyleSheet(StyleSheet(window->GetCharHeight()));
-#endif
 
     // the generated dialogs fit themselves to the old font and sizes
     if (window->IsTopLevel()) {
@@ -271,9 +283,47 @@ void GrowTo(wxWindow *window, double fraction) {
 #ifdef __OCPN__ANDROID__
 namespace {
 
-struct Drag {
-    bool active = false;
-    wxPoint start, origin;
+// Moves a window while a finger (or the mouse) is dragged on one of its
+// background widgets.
+//
+// This reads Qt's own mouse events, which Qt also makes from touches, and
+// takes the place from wxGetMousePosition(), as the watchdog plugin does.
+// The wx mouse events are not reliable there, and capturing the mouse on a
+// press left it captured: a tap next to the Invert check box, which Qt
+// passes on to the Transparency box, then took every later tap, so the
+// sliders and the check box no longer worked. Nothing is captured here.
+class DragFilter : public QObject {
+public:
+    DragFilter(QWidget *widget, wxWindow *top) : QObject(widget), m_top(top) {
+        widget->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject *, QEvent *event) override {
+        switch (event->type()) {
+            case QEvent::MouseButtonPress:
+                m_active = true;
+                m_start = ::wxGetMousePosition();
+                m_origin = m_top->GetPosition();
+                return true;
+            case QEvent::MouseMove:
+                if (!m_active) return false;
+                m_top->Move(m_origin + (::wxGetMousePosition() - m_start));
+                KeepOnScreen(m_top);
+                return true;
+            case QEvent::MouseButtonRelease:
+                if (!m_active) return false;
+                m_active = false;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+private:
+    wxWindow *m_top;
+    bool m_active = false;
+    wxPoint m_start, m_origin;
 };
 
 // can a touch on this control move the window? not on controls that take
@@ -286,33 +336,16 @@ bool IsBackground(wxWindow *w, wxWindow *top) {
            (wxDynamicCast(w, wxPanel) && !wxDynamicCast(w, wxControl));
 }
 
-void BindDrag(wxWindow *w, wxWindow *top, std::shared_ptr<Drag> drag) {
+void BindDrag(wxWindow *w, wxWindow *top) {
     if (IsBackground(w, top)) {
-        w->Bind(wxEVT_LEFT_DOWN, [w, top, drag](wxMouseEvent &event) {
-            drag->active = true;
-            drag->start = w->ClientToScreen(event.GetPosition());
-            drag->origin = top->GetPosition();
-            if (!w->HasCapture()) w->CaptureMouse();
-            event.Skip();
-        });
-        w->Bind(wxEVT_MOTION, [w, top, drag](wxMouseEvent &event) {
-            if (drag->active && event.LeftIsDown()) {
-                wxPoint now = w->ClientToScreen(event.GetPosition());
-                top->Move(drag->origin + (now - drag->start));
-                KeepOnScreen(top);
-            }
-            event.Skip();
-        });
-        w->Bind(wxEVT_LEFT_UP, [w, drag](wxMouseEvent &event) {
-            drag->active = false;
-            if (w->HasCapture()) w->ReleaseMouse();
-            event.Skip();
-        });
-        w->Bind(wxEVT_MOUSE_CAPTURE_LOST,
-                [drag](wxMouseCaptureLostEvent &) { drag->active = false; });
+        QWidget *widget = w->GetHandle();
+        if (widget) new DragFilter(widget, top);
+        // a frame's controls are on its central widget
+        QMainWindow *main = qobject_cast<QMainWindow *>(widget);
+        if (main && main->centralWidget()) new DragFilter(main->centralWidget(), top);
     }
     for (wxWindow *child : w->GetChildren())
-        if (!child->IsTopLevel()) BindDrag(child, top, drag);
+        if (!child->IsTopLevel()) BindDrag(child, top);
 }
 
 }  // namespace
@@ -321,7 +354,7 @@ void BindDrag(wxWindow *w, wxWindow *top, std::shared_ptr<Drag> drag) {
 void MakeMovable(wxWindow *window) {
 #ifdef __OCPN__ANDROID__
     // Android draws no title bar to drag a window by: drag its background
-    BindDrag(window, window, std::make_shared<Drag>());
+    BindDrag(window, window);
 #else
     (void)window;
 #endif

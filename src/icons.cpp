@@ -38,13 +38,13 @@ void initialize_images(void)
     wxFileName fn;
     fn.SetPath(GetPluginDataDir("weatherfax_pi"));
     fn.AppendDir(_T("data"));
-    fn.SetFullName(_T("weatherfax_pi.svg"));
+    fn.SetFullName(_T("weatherfax_pi_tool.svg"));
     _svg_weatherfax = fn.GetFullPath();
     wxLogMessage(_T("Loading toolbar icon: ") + _svg_weatherfax);
 //    fn.SetFullName(_T("weatherfax_pi_rollover.svg"));
 //    _svg_weatherfax_rollover = fn.GetFullPath();
 //    wxLogMessage(_T("Loading toolbar icon: ") + _svg_weatherfax_rollover); 
-    fn.SetFullName(_T("weatherfax_pi_toggled.svg"));
+    fn.SetFullName(_T("weatherfax_pi_tool_toggled.svg"));
     _svg_weatherfax_toggled = fn.GetFullPath();
     wxLogMessage(_T("Loading toolbar icon: ") + _svg_weatherfax_toggled); 
 #endif
