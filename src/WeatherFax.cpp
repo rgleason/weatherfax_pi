@@ -345,11 +345,10 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
 
 #ifdef __OCPN__ANDROID__
     // no pan gesture on the window itself: it has no handler for one, and
-    // it took the drags of the sliders (the watchdog plugin found the same)
-    m_lFaxes->GetHandle()->setAttribute(Qt::WA_AcceptTouchEvents);
-    m_lFaxes->GetHandle()->grabGesture(Qt::PanGesture);
-    m_lFaxes->Connect( wxEVT_QT_PANGESTURE,
-                       (wxObjectEventFunction) (wxEventFunction) &WeatherFax::OnEvtPanGesture, NULL, this );
+    // it took the drags of the sliders (the watchdog plugin found the same).
+    // Nor on the fax list: it moved the window, so a drag on the list's
+    // scroll bar moved the window instead of scrolling the list. The window
+    // is moved by its background (WindowScaling::MakeMovable).
 // Leamas patch
 //    m_lFaxes->Connect( wxEVT_LEFT_DOWN, wxMouseEventHandler( WeatherFaxBase::OnLeftDown ), NULL, this );
 //    m_lFaxes->Connect( wxEVT_LEFT_UP, wxMouseEventHandler( WeatherFaxBase::OnLeftUp ), NULL, this );
@@ -359,6 +358,7 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
                          ( WeatherFax::OnDownTimer ), NULL, this);
 
     CreateAndroidMenuButtons();
+    m_transparencyRow = CompactTransparency();
 #endif
 
     SetDayBackground();
@@ -367,7 +367,20 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
     WindowScaling::PrepareMenu(m_menu2, this);
     WindowScaling::PrepareMenu(m_menu3, this);
     WindowScaling::PrepareMenu(m_menu4, this);
+#ifdef __OCPN__ANDROID__
+    if (m_transparencyRow) {
+        wxWindow *grip = WindowScaling::MakeResizeGrip(this, this);
+        if (grip) m_transparencyRow->Add(grip, 0, wxALIGN_BOTTOM);
+    }
+#endif
     Fit();
+#ifdef __OCPN__ANDROID__
+    // Opened at the size the layout was drawn for; after that the window
+    // may be made smaller with the grip, down to a fax list of a few lines
+    // (the layout's minimum size is kept for that first size only).
+    if (wxSizer *sizer = GetSizer()) sizer->SetMinSize(wxSize(0, 0));
+    m_lFaxes->SetMinSize(wxSize(GetCharWidth() * 12, GetCharHeight() * 4));
+#endif
     WindowScaling::MakeMovable(this);
 }
 
@@ -528,6 +541,13 @@ void WeatherFax::CreateAndroidMenuButtons()
         buttons->Add(button, 0, wxALL, 5);
     }
 
+    // close, as File > Close does, at the right where a title bar has it
+    buttons->AddStretchSpacer();
+    wxButton *close = new wxButton(this, wxID_ANY, "X", wxDefaultPosition,
+                                   wxDefaultSize, wxBU_EXACTFIT);
+    close->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { Close(); });
+    buttons->Add(close, 0, wxALL, 5);
+
     // put the buttons above the fax list, keeping the list as the row
     // that grows
     wxFlexGridSizer *sizer = dynamic_cast<wxFlexGridSizer *>(GetSizer());
@@ -537,6 +557,38 @@ void WeatherFax::CreateAndroidMenuButtons()
         sizer->AddGrowableRow(1);
     } else
         GetSizer()->Insert(0, buttons, 0, wxEXPAND);
+}
+
+wxBoxSizer *WeatherFax::CompactTransparency()
+{
+    wxStaticBoxSizer *box =
+        wxDynamicCast(m_sTransparency->GetContainingSizer(), wxStaticBoxSizer);
+    wxSizer *sizer = GetSizer();
+    if (!box || !sizer)
+        return NULL;
+    int index = -1;
+    wxSizerItemList &items = sizer->GetChildren();
+    for (size_t i = 0; i < items.GetCount(); i++)
+        if (items[i]->GetSizer() == box)
+            index = i;
+    if (index < 0)
+        return NULL;
+
+    wxWindow *controls[] = { m_sTransparency, m_sWhiteTransparency, m_cInvert };
+    wxBoxSizer *row = new wxBoxSizer(wxHORIZONTAL);
+    for (wxWindow *control : controls) {
+        box->Detach(control);
+        control->Reparent(this);
+    }
+    row->Add(m_sTransparency, 1, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+    row->Add(m_sWhiteTransparency, 1, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+    row->Add(m_cInvert, 0, wxALIGN_CENTER_VERTICAL | wxALL, 5);
+
+    // the box sizer goes, and with it its static box
+    sizer->Detach(box);
+    delete box;
+    sizer->Insert(index, row, 0, wxEXPAND | wxLEFT | wxRIGHT, 5);
+    return row;
 }
 
 void WeatherFax::PopupMenuBelow(wxWindow *button, wxMenu *menu)
@@ -607,6 +659,20 @@ bool WeatherFax::WizardCleanup(WeatherFaxWizard *wizard)
 
 WeatherFaxWizard* WeatherFax::OpenWav(wxString filename, long offset, wxString station, wxString area, wxString contents)
 {
+#ifdef __OCPN__ANDROID__
+    // no sound input in the Android build: capture reads one through
+    // PortAudio or /dev/dsp, and Android has neither
+    if(filename.empty()) {
+        wxMessageDialog mdlg(this, _("Audio capture is not available on Android.\n\n"
+                                     "Capture records the sound of a radio fax with a microphone "
+                                     "and decodes it. On Android, record the fax as a WAV file "
+                                     "with another app, then open it with File > Open."),
+                             _("Weather Fax"), wxOK | wxICON_INFORMATION);
+        mdlg.ShowModal();
+        return NULL;
+    }
+#endif
+
     int transparency = m_sTransparency->GetValue();
     int whitetransparency = m_sWhiteTransparency->GetValue();
     bool invert = m_cInvert->GetValue();

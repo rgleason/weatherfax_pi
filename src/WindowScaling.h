@@ -62,6 +62,13 @@ void GrowTo(wxWindow *window, double fraction);
 // dragging its background (labels, frames, empty space)
 void MakeMovable(wxWindow *window);
 
+// on Android, a grip for the window's bottom right corner: dragging it
+// resizes top (not smaller than its sizer's minimum, not off the screen).
+// Add it to a sizer of parent; call after Prepare(top), as it takes top's
+// font, and before MakeMovable(top). Elsewhere, where windows have borders
+// to resize by, nullptr.
+wxWindow *MakeResizeGrip(wxWindow *parent, wxWindow *top);
+
 // a menu popped up from a prepared window: on Android, its font and
 // spacing (desktop menus are native and already follow the screen)
 void PrepareMenu(wxMenu *menu, wxWindow *window);

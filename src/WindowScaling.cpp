@@ -384,10 +384,63 @@ private:
     wxPoint m_start, m_origin;
 };
 
+// Resizes a window while a finger is dragged on its resize grip: the
+// window's top left corner stays, its bottom right follows the finger.
+class ResizeFilter : public QObject {
+public:
+    ResizeFilter(QWidget *widget, wxWindow *top) : QObject(widget), m_top(top) {
+        widget->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject *, QEvent *event) override {
+        switch (event->type()) {
+            case QEvent::MouseButtonPress:
+                m_active = true;
+                m_start = ::wxGetMousePosition();
+                m_origin = m_top->GetSize();
+                return true;
+            case QEvent::MouseMove: {
+                if (!m_active) return false;
+                wxPoint delta = ::wxGetMousePosition() - m_start;
+                wxSize size(m_origin.x + delta.x, m_origin.y + delta.y);
+                // no smaller than the controls need, no larger than the
+                // screen right and below the window
+                if (wxSizer *sizer = m_top->GetSizer()) {
+                    wxSize min = sizer->GetMinSize() +
+                                 (m_top->GetSize() - m_top->GetClientSize());
+                    size.IncTo(min);
+                }
+                wxRect area = UsableArea();
+                wxPoint pos = m_top->GetPosition();
+                size.DecTo(wxSize(area.GetRight() + 1 - pos.x,
+                                  area.GetBottom() + 1 - pos.y));
+                if (size != m_top->GetSize()) m_top->SetSize(size);
+                return true;
+            }
+            case QEvent::MouseButtonRelease:
+                if (!m_active) return false;
+                m_active = false;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+private:
+    wxWindow *m_top;
+    bool m_active = false;
+    wxPoint m_start;
+    wxSize m_origin;
+};
+
+const char *const GRIP_NAME = "WindowScalingResizeGrip";
+
 // can a touch on this control move the window? not on controls that take
 // touches themselves, nor on drawing areas such as the wizard's image
 bool IsBackground(wxWindow *w, wxWindow *top) {
     if (w == top) return true;
+    if (w->GetName() == GRIP_NAME) return false;
     if (dynamic_cast<wxScrollHelperBase *>(w)) return false;
     return wxDynamicCast(w, wxStaticText) || wxDynamicCast(w, wxStaticBox) ||
            wxDynamicCast(w, wxStaticBitmap) ||
@@ -415,6 +468,27 @@ void MakeMovable(wxWindow *window) {
     BindDrag(window, window);
 #else
     (void)window;
+#endif
+}
+
+wxWindow *MakeResizeGrip(wxWindow *parent, wxWindow *top) {
+#ifdef __OCPN__ANDROID__
+    // a triangle in the corner, as large as a fingertip
+    wxStaticText *grip = new wxStaticText(
+        parent, wxID_ANY, wxString::FromUTF8("\xE2\x97\xA2"), wxDefaultPosition,
+        wxDefaultSize, wxALIGN_RIGHT, GRIP_NAME);
+    wxFont font = top->GetFont();
+    font.SetPointSize(std::max(font.GetPointSize() * 2, 1));
+    grip->SetFont(font);
+    int h = top->GetCharHeight() * 2;
+    grip->SetMinSize(wxSize(h, h));
+    grip->SetForegroundColour(wxColour(120, 120, 120));
+    new ResizeFilter(grip->GetHandle(), top);
+    return grip;
+#else
+    (void)parent;
+    (void)top;
+    return nullptr;
 #endif
 }
 

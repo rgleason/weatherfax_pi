@@ -122,8 +122,14 @@ void DecoderOptionsDialog::ConfigureDecoder(bool reset)
            (enum FaxDecoder::firfilter::Bandwidth)m_cFilter->GetSelection(),
            (double)-m_sMinusSaturationThreshold->GetValue()/10 - 1,
            m_cbSkip->GetValue(), m_cbInclude->GetValue(), reset)) {
-        wxMessageDialog w( NULL, _("Failed to configure capture."),
-                           _("Failure"), wxOK | wxICON_ERROR );
+        wxString message = _("Failed to configure capture.");
+        if(decoder.m_CaptureSettings.type == FaxDecoderCaptureSettings::AUDIO)
+            message = _("Failed to capture: no sound input could be opened.\n\n"
+                        "Capture records the sound of a radio fax with a microphone "
+                        "(or another sound input) and decodes it. Check that a sound "
+                        "input is connected and selected in Preferences. Or record the "
+                        "fax as a WAV file, then open it with File > Open.");
+        wxMessageDialog w( NULL, message, _("Failure"), wxOK | wxICON_ERROR );
         w.ShowModal();
     }
 }

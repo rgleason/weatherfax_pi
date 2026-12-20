@@ -151,9 +151,16 @@ private:
 
     // wxQt on Android does not draw a frame's menu bar, so the File,
     // Retrieve and Help menus are detached from it and popped up from
-    // a row of buttons instead.
+    // a row of buttons instead, with a button to close the window at the
+    // right (Android draws no title bar with one).
     void CreateAndroidMenuButtons();
     void PopupMenuBelow(wxWindow *button, wxMenu *menu);
+
+    // the transparency sliders and Invert in one row, with no box around
+    // them, so the fax list has the room; the row ends in the window's
+    // resize grip
+    wxBoxSizer *CompactTransparency();
+    wxBoxSizer *m_transparencyRow = nullptr;
 #endif
 };
 

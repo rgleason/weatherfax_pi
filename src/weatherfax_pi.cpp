@@ -195,7 +195,10 @@ void weatherfax_pi::RearrangeWindow()
 
     SetColorScheme(PI_ColorScheme());
 
+#ifndef __OCPN__ANDROID__
+    // on Android the window keeps the size it was given with its resize grip
     m_pWeatherFax->Fit();
+#endif
     WindowScaling::KeepOnScreen(m_pWeatherFax);
 }
 
