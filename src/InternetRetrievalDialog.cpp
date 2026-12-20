@@ -138,6 +138,38 @@ InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi,
 #endif
 }
 
+InternetRetrievalDialog::~InternetRetrievalDialog()
+{
+    wxFileConfig *pConf = GetOCPNConfigObject();
+
+    /* remove from config all cordinate sets */
+    pConf->SetPath ( _T ( "/Settings/WeatherFax/InternetRetrieval" ) );
+
+    pConf->Write ( _T ( "ContainsLat" ), m_tContainsLat->GetValue() );
+    pConf->Write ( _T ( "ContainsLon" ), m_tContainsLon->GetValue() );
+
+    wxString servers;
+    for(unsigned int i=0; i < m_lServers->GetCount(); i++)
+        if(m_lServers->IsSelected(i))
+            servers += m_lServers->GetString(i) + _T(";");
+    pConf->Write ( _T ( "Servers" ), servers);
+
+    wxString regions;
+    for(unsigned int i=0; i < m_lRegions->GetCount(); i++)
+        if(m_lRegions->IsSelected(i))
+            regions += m_lRegions->GetString(i) + _T(";");
+    pConf->Write ( _T ( "Regions" ), regions);
+
+    wxString scheduled;
+    for(std::list<FaxUrl*>::iterator it = m_InternetRetrieval.begin();
+        it != m_InternetRetrieval.end(); it++)
+        if((*it)->Scheduled)
+            scheduled += (*it)->Url + _T(";");
+    pConf->Write ( _T ( "Scheduled" ), scheduled );
+
+    ClearInternetRetrieval();
+}
+
 void InternetRetrievalDialog::CompactRetrieve()
 {
     // The Retrieve box was five rows high, its third column empty:

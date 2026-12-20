@@ -475,6 +475,19 @@ static void SaveCoordinatesToXml(WeatherFaxImageCoordinateList &coords, wxString
 WeatherFax::~WeatherFax()
 {
     m_activeDialog = nullptr;
+
+    // audio captures still open: stop their decoder threads now, while
+    // this window and its dialogs are whole (they were left to be
+    // destroyed with the window's children, after this was taken apart)
+    m_tDeleteAudioWizard.Stop();
+    m_SchedulesDialog.m_CaptureWizard = NULL;
+    for(std::list<WeatherFaxWizard *>::iterator it = m_AudioWizards.begin();
+        it != m_AudioWizards.end(); it++)
+        delete *it;
+    m_AudioWizards.clear();
+#ifdef __OCPN__ANDROID__
+    m_tDownTimer.Stop();
+#endif
     SaveCoordinatesToXml(m_BuiltinCoords, _T("CoordinateSets.xml"));
     SaveCoordinatesToXml(m_UserCoords, _T("UserCoordinateSets.xml"));
 

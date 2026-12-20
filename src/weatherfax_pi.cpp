@@ -50,7 +50,12 @@ extern "C" DECL_EXP void destroy_pi(opencpn_plugin* p)
 //---------------------------------------------------------------------------------------------------------
 
 weatherfax_pi::weatherfax_pi(void *ppimgr)
-    : opencpn_plugin_118(ppimgr)
+    : opencpn_plugin_118(ppimgr),
+      m_parent_window(NULL), m_bLoadSchedulesStart(false),
+      m_iExportColors(64), m_bExportDepthMeters(true),
+      m_lastfix(), m_pWeatherFax(NULL),
+      m_weatherfax_dialog_x(20), m_weatherfax_dialog_y(20),
+      m_display_width(0), m_display_height(0), m_leftclick_tool_id(-1)
 {
     // Create the PlugIn icons
     initialize_images();
@@ -66,6 +71,15 @@ int weatherfax_pi::Init(void)
 {
 //    AddLocaleCatalog( _T("opencpn-weatherfax_pi") );
     AddLocaleCatalog( PLUGIN_CATALOG_NAME );
+
+    m_pWeatherFax = NULL;
+
+    // The settings, read now: DeInit saves them, and the preferences
+    // (from the plugin manager) show them, also in a session where the
+    // window is never opened. They were read only when it was first
+    // opened, so such a session saved values never read, and lost the
+    // settings.
+    LoadConfig();
 
 #ifdef PLUGIN_USE_SVG
 
@@ -83,8 +97,6 @@ int weatherfax_pi::Init(void)
 
 #endif
 
-    m_pWeatherFax = NULL;
-
     return (WANTS_OVERLAY_CALLBACK |
             WANTS_OPENGL_OVERLAY_CALLBACK |
             WANTS_TOOLBAR_CALLBACK    |
@@ -97,12 +109,12 @@ int weatherfax_pi::Init(void)
 
 bool weatherfax_pi::DeInit(void)
 {
-    SaveConfig();
-    //    Record the dialog position
+    SaveConfig();  // with the window's position, so before it goes
     if(m_pWeatherFax) {
-        m_pWeatherFax->m_SchedulesDialog.Close();
-        m_pWeatherFax->m_InternetRetrievalDialog.Close();
-        m_pWeatherFax->Close();
+        // hide it and its dialogs together (closing a dialog the window
+        // gave the screen to showed the window again); its destructor
+        // stops any capture and saves the dialogs' settings
+        m_pWeatherFax->HideAll();
         delete m_pWeatherFax;
         m_pWeatherFax = NULL;
     }
@@ -205,18 +217,13 @@ void weatherfax_pi::RearrangeWindow()
 void weatherfax_pi::OnToolbarToolCallback(int id)
 {
     if(!m_pWeatherFax) {
-        // Set some default private member parameters
-        m_weatherfax_dialog_x = 0;
-        m_weatherfax_dialog_y = 0;
-
         ::wxDisplaySize(&m_display_width, &m_display_height);
 
         //    Get a pointer to the opencpn display canvas, to use as a parent for the POI Manager dialog
         m_parent_window = GetOCPNCanvasWindow();
 
-        //    And load the configuration items
-        LoadConfig();
-
+        // (the settings were read by Init: reading them again here undid
+        // any changed in the preferences before the window was opened)
         m_pWeatherFax = new WeatherFax(*this, m_parent_window);
         m_pWeatherFax->Move(wxPoint(m_weatherfax_dialog_x, m_weatherfax_dialog_y));
     }
