@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: opencpn\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-07-24 09:47+0200\n"
+"POT-Creation-Date: 2026-12-20 09:18-0500\n"
 "PO-Revision-Date: 2023-10-04 18:33\n"
 "Last-Translator: \n"
 "Language-Team: Indonesian\n"
@@ -17,1049 +17,1219 @@ msgstr ""
 "X-Crowdin-File: /plugins/weatherfax_pi/po/weatherfax_pi.pot\n"
 "X-Crowdin-File-ID: 127\n"
 
-#: src/WeatherFaxUI.h:104 src\InternetRetrievalDialog.cpp:397
-#: src\InternetRetrievalDialog.cpp:642 src\InternetRetrievalDialog.cpp:675
-#: src\InternetRetrievalDialog.cpp:735 src\InternetRetrievalDialog.cpp:759
-#: src\SchedulesDialog.cpp:421 src\WeatherFax.cpp:200 src\WeatherFax.cpp:221
-#: src\WeatherFax.cpp:309 src\WeatherFax.cpp:494 src\WeatherFax.cpp:589
-#: src\WeatherFax.cpp:623 src\WeatherFax.cpp:820 src\WeatherFax.cpp:874
-#: src\WeatherFaxImage.cpp:610 src\WeatherFaxUI.h:104
-msgid "Weather Fax"
-msgstr "Faks Cuaca"
-
-#: src/WeatherFaxUI.h:181 src\SchedulesDialog.cpp:43 src\WeatherFaxUI.h:181
-msgid "HF Radio Schedules"
-msgstr "Jadwal Radio HF"
-
-#: src/WeatherFaxUI.h:235 src\InternetRetrievalDialog.cpp:51
-#: src\WeatherFaxUI.h:235
-msgid "Internet Retrieval"
-msgstr "Retrieval Internet"
-
-#: src/WeatherFaxUI.h:413 src\WeatherFaxUI.h:413
-msgid "Weather Fax Preferences"
-msgstr "Preferensi Faks Cuaca"
-
-#: src/WeatherFaxUI.h:450 src\DecoderOptionsDialog.cpp:37 src\WeatherFaxUI.h:450
+#: src/DecoderOptionsDialog.cpp:38 src/WeatherFaxUI.h:453
 msgid "Fax Decoding Options"
 msgstr "Pilihan Decoding Faks"
 
-#: src/WeatherFaxUI.h:476 src\WeatherFaxUI.h:476
-msgid "About Weatherfax"
-msgstr "Tentang Weatherfax"
-
-#: src\DecoderOptionsDialog.cpp:122
+#: src/DecoderOptionsDialog.cpp:125
 msgid "Failed to configure capture."
 msgstr ""
 
-#: src\DecoderOptionsDialog.cpp:123
+#: src/DecoderOptionsDialog.cpp:127
+msgid ""
+"Failed to capture: no sound input could be opened.\n"
+"\n"
+"Capture records the sound of a radio fax with a microphone (or another sound "
+"input) and decodes it. Check that a sound input is connected and selected in "
+"Preferences. Or record the fax as a WAV file, then open it with File > Open."
+msgstr ""
+
+#: src/DecoderOptionsDialog.cpp:132
 msgid "Failure"
 msgstr ""
 
-#: src\FaxDecoder.cpp:119
+#: src/FaxDecoder.cpp:119
 msgid "Failed"
 msgstr "Gagal"
 
-#: src\FaxDecoder.cpp:119
+#: src/FaxDecoder.cpp:119
 msgid "Failure Decoding Fax: "
 msgstr "Kegagalan Decoding Faks: "
 
-#: src\FaxDecoder.cpp:268
+#: src/FaxDecoder.cpp:268
 msgid "DecodeImageLine requires specific buffer length"
 msgstr "DecodeImageLine membutuhkan panjang penyangga yang spesifik"
 
-#: src\FaxDecoder.cpp:378
+#: src/FaxDecoder.cpp:378
 msgid "Port audio overflow on input, some data lost!"
 msgstr "Port audio overflow pada input, beberapa data hilang!"
 
-#: src\FaxDecoder.cpp:509
+#: src/FaxDecoder.cpp:509
 msgid "could not open input file: "
 msgstr "tidak bisa membuka file: "
 
-#: src\FaxDecoder.cpp:513
+#: src/FaxDecoder.cpp:513
 msgid "sample size not 8 or 16 bit: "
 msgstr "ukuran contoh bukan 8 atau 16 bit: "
 
-#: src\FaxDecoder.cpp:524
+#: src/FaxDecoder.cpp:524
 msgid "no audiofile support compiled"
 msgstr ""
 
-#: src\InternetRetrievalDialog.cpp:110 src\WeatherFaxUI.cpp:643
+#: src/InternetRetrievalDialog.cpp:48 src/WeatherFaxUI.h:235
+msgid "Internet Retrieval"
+msgstr "Retrieval Internet"
+
+#: src/InternetRetrievalDialog.cpp:110 src/WeatherFaxUI.cpp:693
 msgid "Scheduled"
 msgstr "Dijadwalkan"
 
-#: src\InternetRetrievalDialog.cpp:111
+#: src/InternetRetrievalDialog.cpp:111
 msgid "Server"
 msgstr "Server"
 
-#: src\InternetRetrievalDialog.cpp:112
+#: src/InternetRetrievalDialog.cpp:112
 msgid "Region"
 msgstr "Wilayah"
 
-#: src\InternetRetrievalDialog.cpp:113 src\SchedulesDialog.cpp:131
+#: src/InternetRetrievalDialog.cpp:113 src/SchedulesDialog.cpp:153
 msgid "Contents"
 msgstr "Konten"
 
-#: src\InternetRetrievalDialog.cpp:114 src\SchedulesDialog.cpp:134
+#: src/InternetRetrievalDialog.cpp:114 src/SchedulesDialog.cpp:156
 msgid "Map Area"
 msgstr "Area Peta"
 
-#: src\InternetRetrievalDialog.cpp:238 src\SchedulesDialog.cpp:301
+#: src/InternetRetrievalDialog.cpp:238 src/SchedulesDialog.cpp:323
 msgid "Failed to load file: "
 msgstr "Gagal memuat file: "
 
-#: src\InternetRetrievalDialog.cpp:242 src\SchedulesDialog.cpp:305
-#: src\WeatherFax.cpp:155
+#: src/InternetRetrievalDialog.cpp:242 src/SchedulesDialog.cpp:327
+#: src/WeatherFax.cpp:164 src/WeatherFax.cpp:220
 msgid "Invalid xml file"
 msgstr "File xml tidak sah"
 
-#: src\InternetRetrievalDialog.cpp:257 src\SchedulesDialog.cpp:320
+#: src/InternetRetrievalDialog.cpp:257 src/SchedulesDialog.cpp:342
 msgid "Loading"
 msgstr "Pemuatan"
 
-#: src\InternetRetrievalDialog.cpp:257
+#: src/InternetRetrievalDialog.cpp:257
 msgid "WeatherFax Internet Retrieval"
 msgstr ""
 
-#: src\InternetRetrievalDialog.cpp:299
+#: src/InternetRetrievalDialog.cpp:299
 msgid "Invalid iterator: "
 msgstr "Iterator tidak valid: "
 
-#: src\InternetRetrievalDialog.cpp:335 src\InternetRetrievalDialog.cpp:365
-#: src\InternetRetrievalDialog.cpp:384 src\InternetRetrievalDialog.cpp:387
-#: src\WeatherFax.cpp:196
+#: src/InternetRetrievalDialog.cpp:335 src/InternetRetrievalDialog.cpp:365
+#: src/InternetRetrievalDialog.cpp:384 src/InternetRetrievalDialog.cpp:387
+#: src/WeatherFax.cpp:207 src/WeatherFax.cpp:309
 msgid "Unrecognized xml node: "
 msgstr "Simpul xml yang tidak dikenal: "
 
-#: src\InternetRetrievalDialog.cpp:377 src\SchedulesDialog.cpp:404
+#: src/InternetRetrievalDialog.cpp:377 src/SchedulesDialog.cpp:426
 msgid "Failed to match Area: "
 msgstr "Gagal mencocokkan Area: "
 
-#: src\InternetRetrievalDialog.cpp:480
+#: src/InternetRetrievalDialog.cpp:397 src/InternetRetrievalDialog.cpp:643
+#: src/InternetRetrievalDialog.cpp:676 src/InternetRetrievalDialog.cpp:705
+#: src/InternetRetrievalDialog.cpp:729 src/SchedulesDialog.cpp:443
+#: src/WeatherFax.cpp:210 src/WeatherFax.cpp:314 src/WeatherFax.cpp:335
+#: src/WeatherFax.cpp:456 src/WeatherFax.cpp:689 src/WeatherFax.cpp:843
+#: src/WeatherFax.cpp:937 src/WeatherFax.cpp:971 src/WeatherFax.cpp:1213
+#: src/WeatherFax.cpp:1267 src/WeatherFaxImage.cpp:615 src/WeatherFaxUI.h:103
+msgid "Weather Fax"
+msgstr "Faks Cuaca"
+
+#: src/InternetRetrievalDialog.cpp:480
 msgid "Sorting this many urls might take too long"
 msgstr "Mengurutkan banyak url ini mungkin memakan waktu terlalu lama"
 
-#: src\InternetRetrievalDialog.cpp:481 src\SchedulesDialog.cpp:508
-#: src\SchedulesDialog.cpp:843 src\SchedulesDialog.cpp:864
-#: src\SchedulesDialog.cpp:871 src\SchedulesDialog.cpp:912
-#: src\SchedulesDialog.cpp:952
+#: src/InternetRetrievalDialog.cpp:481 src/SchedulesDialog.cpp:530
+#: src/SchedulesDialog.cpp:875 src/SchedulesDialog.cpp:896
+#: src/SchedulesDialog.cpp:903 src/SchedulesDialog.cpp:944
+#: src/SchedulesDialog.cpp:984
 msgid "weatherfax"
 msgstr "weatherfax"
 
-#: src\InternetRetrievalDialog.cpp:641
-msgid "Fax already retrieved less than 180 minutes ago.\n"
+#: src/InternetRetrievalDialog.cpp:642
+msgid ""
+"Fax already retrieved less than 180 minutes ago.\n"
 "Use existing file?"
-msgstr "Faks sudah diperbaiki kurang dari 180 menit yang lalu.\n"
+msgstr ""
+"Faks sudah diperbaiki kurang dari 180 menit yang lalu.\n"
 "Pakai file yang ada?"
 
-#: src\InternetRetrievalDialog.cpp:655 src\InternetRetrievalDialog.cpp:688
-#: src\InternetRetrievalDialog.cpp:715
+#: src/InternetRetrievalDialog.cpp:656 src/InternetRetrievalDialog.cpp:686
 msgid "WeatherFax InternetRetrieval"
 msgstr ""
 
-#: src\InternetRetrievalDialog.cpp:656 src\InternetRetrievalDialog.cpp:689
-#: src\InternetRetrievalDialog.cpp:716 src\WeatherFax.cpp:798
+#: src/InternetRetrievalDialog.cpp:657 src/InternetRetrievalDialog.cpp:687
+#: src/WeatherFax.cpp:1191
 msgid "Reading Headers: "
 msgstr "Topik membaca: "
 
-#: src\InternetRetrievalDialog.cpp:670 src\InternetRetrievalDialog.cpp:730
-#: src\WeatherFax.cpp:816
+#: src/InternetRetrievalDialog.cpp:671 src/InternetRetrievalDialog.cpp:700
+#: src/WeatherFax.cpp:1209
 msgid "Failed to Download: "
 msgstr "Gagal Mengunduh: "
 
-#: src\InternetRetrievalDialog.cpp:673 src\InternetRetrievalDialog.cpp:733
-#: src\WeatherFax.cpp:818
+#: src/InternetRetrievalDialog.cpp:674 src/InternetRetrievalDialog.cpp:703
+#: src/WeatherFax.cpp:1211
 msgid "Verify there is a working internet connection."
 msgstr "Verifikasi ada sambungan internet yang bekerja."
 
-#: src\InternetRetrievalDialog.cpp:674 src\InternetRetrievalDialog.cpp:734
-#: src\WeatherFax.cpp:819
+#: src/InternetRetrievalDialog.cpp:675 src/InternetRetrievalDialog.cpp:704
+#: src/WeatherFax.cpp:1212
 msgid "If the url is incorrect please edit the xml and/or post a bug report."
 msgstr "Jika url tidak benar edit xml/atau kirimkan laporan bug."
 
-#: src\InternetRetrievalDialog.cpp:756
+#: src/InternetRetrievalDialog.cpp:726
 msgid "No Faxes selected."
 msgstr "Tidak ada Fax yang dipilih."
 
-#: src\InternetRetrievalDialog.cpp:758
+#: src/InternetRetrievalDialog.cpp:728
 msgid " Try clicking the selected (first) column"
 msgstr " Coba klik pilihan kolom (pertama)"
 
-#: src\SchedulesDialog.cpp:127
+#: src/SchedulesDialog.cpp:44 src/WeatherFaxUI.h:180
+msgid "HF Radio Schedules"
+msgstr "Jadwal Radio HF"
+
+#: src/SchedulesDialog.cpp:149
 msgid "Capture"
 msgstr "Menangkap"
 
-#: src\SchedulesDialog.cpp:128
+#: src/SchedulesDialog.cpp:150
 msgid "Station"
 msgstr "Stasiun"
 
-#: src\SchedulesDialog.cpp:129
+#: src/SchedulesDialog.cpp:151
 msgid "Frequencies"
 msgstr ""
 
-#: src\SchedulesDialog.cpp:130
+#: src/SchedulesDialog.cpp:152
 msgid "Time (UTC)"
 msgstr "Waktu (UTC)"
 
-#: src\SchedulesDialog.cpp:132
+#: src/SchedulesDialog.cpp:154
 msgid "Valid Time"
 msgstr "Waktu yang sah"
 
-#: src\SchedulesDialog.cpp:133
+#: src/SchedulesDialog.cpp:155
 msgid "Duration"
 msgstr "Jangka waktu"
 
-#: src\SchedulesDialog.cpp:320 src\SchedulesDialog.cpp:647
+#: src/SchedulesDialog.cpp:342 src/SchedulesDialog.cpp:679
 msgid "WeatherFax Schedules"
 msgstr "Jadwal WeatherFax"
 
-#: src\SchedulesDialog.cpp:376 src\SchedulesDialog.cpp:390
-#: src\SchedulesDialog.cpp:411
+#: src/SchedulesDialog.cpp:398 src/SchedulesDialog.cpp:412
+#: src/SchedulesDialog.cpp:433
 msgid "Unrecognized xml node"
 msgstr "Simpul xml yang tidak dikenal"
 
-#: src\SchedulesDialog.cpp:396
+#: src/SchedulesDialog.cpp:418
 msgid "Failed to find Duration for: "
 msgstr "Gagal menemukan Durasi: "
 
-#: src\SchedulesDialog.cpp:507
+#: src/SchedulesDialog.cpp:529
 msgid "Sorting this many schedules might take too long"
 msgstr "Menyortir banyak jadwal mungkin menggunakan waktu terlalu lama"
 
-#: src\SchedulesDialog.cpp:647
+#: src/SchedulesDialog.cpp:679
 msgid "Populating List"
 msgstr "Daftar Penduduk"
 
-#: src\SchedulesDialog.cpp:701
+#: src/SchedulesDialog.cpp:733
 msgid "Capturing fax: "
 msgstr "Menangkap faks: "
 
-#: src\SchedulesDialog.cpp:702
+#: src/SchedulesDialog.cpp:734
 msgid " Conflicts with already scheduled fax: "
 msgstr " Bertentangan dengan faks yang sudah terjadwal: "
 
-#: src\SchedulesDialog.cpp:703
+#: src/SchedulesDialog.cpp:735
 msgid " disable this fax? "
 msgstr " jangan mengaktifkan faks ini? "
 
-#: src\SchedulesDialog.cpp:704
+#: src/SchedulesDialog.cpp:736
 msgid "weatherfax schedules"
 msgstr "jadwal weatherfax"
 
-#: src\SchedulesDialog.cpp:766
+#: src/SchedulesDialog.cpp:798
 msgid "No Capture Set"
 msgstr "Belum Ditangkap"
 
-#: src\SchedulesDialog.cpp:769
+#: src/SchedulesDialog.cpp:801
 msgid "starting in"
 msgstr "memulai pada"
 
-#: src\SchedulesDialog.cpp:772
+#: src/SchedulesDialog.cpp:804
 msgid "second(s)"
 msgstr "detik(s)"
 
-#: src\SchedulesDialog.cpp:776
+#: src/SchedulesDialog.cpp:808
 msgid "hour(s)"
 msgstr "jam(s)"
 
-#: src\SchedulesDialog.cpp:779
+#: src/SchedulesDialog.cpp:811
 msgid "minute(s)"
 msgstr "menit(s)"
 
-#: src\SchedulesDialog.cpp:784
+#: src/SchedulesDialog.cpp:816
 msgid "Current fax: "
 msgstr "Fax sekarang: "
 
-#: src\SchedulesDialog.cpp:818
+#: src/SchedulesDialog.cpp:850
 msgid "Tune ssb radio to"
 msgstr "Tune ssb radio ke"
 
-#: src\SchedulesDialog.cpp:820
+#: src/SchedulesDialog.cpp:852
 msgid "subtracting"
 msgstr ""
 
-#: src\SchedulesDialog.cpp:821
+#: src/SchedulesDialog.cpp:853
 msgid "to receive fax for"
 msgstr "untuk menerima faksimile"
 
-#: src\SchedulesDialog.cpp:822
+#: src/SchedulesDialog.cpp:854
 msgid "Weather Fax Schedule Beginning Soon"
 msgstr "Jadwal Faks Cuaca Awal Segera"
 
-#: src\SchedulesDialog.cpp:842
+#: src/SchedulesDialog.cpp:874
 msgid "Already capturing, cannot capture: "
 msgstr "Sudah menangkap, tidak bisa ditangkap: "
 
-#: src\SchedulesDialog.cpp:863 src\SchedulesDialog.cpp:909
+#: src/SchedulesDialog.cpp:895 src/SchedulesDialog.cpp:941
 msgid "Failed to launch: "
 msgstr "Gagal meluncurkan: "
 
-#: src\SchedulesDialog.cpp:870
-msgid "Fault in weather fax plugin\n"
+#: src/SchedulesDialog.cpp:902
+msgid ""
+"Fault in weather fax plugin\n"
 "Currently capturing hf weather fax."
-msgstr "Kesalahan dalam plugin fak cuaca \n"
+msgstr ""
+"Kesalahan dalam plugin fak cuaca \n"
 "Saat ini menangkap fak cuaca."
 
-#: src\SchedulesDialog.cpp:910
-msgid "\n\n"
+#: src/SchedulesDialog.cpp:942
+msgid ""
+"\n"
+"\n"
 "log:\n"
 msgstr ""
 
-#: src\SchedulesDialog.cpp:911
-msgid "\n\n"
+#: src/SchedulesDialog.cpp:943
+msgid ""
+"\n"
+"\n"
 "error log:\n"
 msgstr ""
 
-#: src\SchedulesDialog.cpp:918
+#: src/SchedulesDialog.cpp:950
 msgid "Open Weather Fax Input File"
 msgstr "Membuka input files fax cuaca"
 
-#: src\SchedulesDialog.cpp:920
+#: src/SchedulesDialog.cpp:952
 msgid "WAV files (*.wav)|*.WAV;*.wav|All files (*.*)|*.*"
 msgstr "Bekas WAV (*.wav)|*.WAV;*.wav|Semua berkas (*.*)|*.*"
 
-#: src\SchedulesDialog.cpp:951
+#: src/SchedulesDialog.cpp:983
 msgid "External Capture Execution failed"
 msgstr "Eksekusi Eksternal Capture gagal"
 
-#: src\WeatherFax.cpp:150
+#: src/WeatherFax.cpp:159 src/WeatherFax.cpp:215
 msgid "Failed to load coordinate sets"
 msgstr "Gagal memuat kumpulan koordinat"
 
-#: src\WeatherFax.cpp:220
+#: src/WeatherFax.cpp:334
 msgid "CoordinateSets.xml failed to load1"
 msgstr ""
 
-#: src\WeatherFax.cpp:309
+#: src/WeatherFax.cpp:456
 msgid "Failed to save xml file: "
 msgstr "Gagal menyimpan file xml: "
 
-#: src\WeatherFax.cpp:456
-msgid "Audio Capture"
-msgstr "Penawanan Audio"
-
-#: src\WeatherFax.cpp:486
-msgid "try to execute :"
-msgstr "coba untuk eksekusi :"
-
-#: src\WeatherFax.cpp:490
-msgid "Failed to load input file: "
-msgstr "Gagal memuat masukan berkas: "
-
-#: src\WeatherFax.cpp:492
-msgid "Android doesn't support tif images"
-msgstr ""
-
-#: src\WeatherFax.cpp:577
-msgid "Choose a file"
-msgstr ""
-
-#: src\WeatherFax.cpp:577
-msgid "Supported Files|*.BMP;*.bmp;*.XBM;*.xbm;*.XPM;*.xpm;*.TIF;*.tif;*.TIFF;*.tiff;*.GIF;*.gif;*.JPEG;*.jpeg;*.JPG;*.jpg;*.PNM;*.pnm;*.PNG;*.png;*.PCX;*.pcx;*.PICT;*.pict;*.TGA;*.tga;*.WAV;*.wav|All files (*.*)|*.*"
-msgstr "Berkas yang Didukung|*.BMP;*.bmp;*.XBM;*.xbm;*.XPM;*.xpm;*.TIF;*.tif;*.TIFF;*.tiff;*.GIF;*.gif;*.JPEG;*.jpeg;*.JPG;*.jpg;*.PNM;*.pnm;*.PNG;*.png;*.PCX;*.pcx;*.PICT;*.pict;*.TGA;*.tga;*.WAV;*.wav|Semua berkas (*.*)|*.*"
-
-#: src\WeatherFax.cpp:588
-msgid "Cannot open audio weather fax already in progress."
-msgstr "Tidak bisa membuka faks cuaca audio ketika sedang berlangsung."
-
-#: src\WeatherFax.cpp:608
-msgid "Save Weather Fax To Image"
-msgstr "Melindungi Cuaca Fax Untuk Gambar"
-
-#: src\WeatherFax.cpp:610
-msgid "All files (*.*)|*.*"
-msgstr ""
-
-#: src\WeatherFax.cpp:622
-msgid "Failed to save file: "
-msgstr "Gagal menyimpan berkas: "
-
-#: src\WeatherFax.cpp:681
-msgid "Save Weather Fax To KAP"
-msgstr "Melindungi cuaca Fax untuk KAP"
-
-#: src\WeatherFax.cpp:683
-msgid "KAP Files|*.KAP;*.kap|All files (*.*)|*.*"
-msgstr "File KAP|*.KAP;*.kap|Semua file (*.*)|*.*"
-
-#: src\WeatherFax.cpp:797
-msgid "WeatherFax Data update"
-msgstr ""
-
-#: src\WeatherFax.cpp:867
-msgid "Installation xml files updated."
-msgstr ""
-
-#: src\WeatherFax.cpp:869
-msgid "User writable coordinateSets.xml renamed to CoordinateSets.xml.save"
-msgstr ""
-
-#: src\WeatherFax.cpp:871
-msgid "If you have customizations in these files you can merge them manually."
-msgstr ""
-
-#: src\WeatherFaxImage.cpp:453
-msgid "Resulting image has negative dimensions, aborting\n"
-msgstr "Gambar yang dihasilkan memiliki dimensi negatif, menggagalkan\n"
-
-#: src\WeatherFaxImage.cpp:454 src\WeatherFaxImage.cpp:468
-msgid "Mapping Failed"
-msgstr "Pemetaan gagal"
-
-#: src\WeatherFaxImage.cpp:465
-#, c-format
-msgid "Resulting image larger than %dMB\n"
-"Try changing size parameter to a smaller value. (less than %.2f)\n"
-"aborting\n"
-msgstr "Gambar dihasilkan lebih besar dari %dMB\n"
-"Coba nilai yang lebih kecil. (kurang dari %.2f) \n"
-"menggagalkan\n"
-
-#: src\WeatherFaxImage.cpp:476
-msgid "Mapping Weather Fax Image"
-msgstr "Pemetaan Foto Fak Cuaca"
-
-#: src\WeatherFaxImage.cpp:476
-msgid "Weather Fax Mapper"
-msgstr "Pemetaan fac cuaca"
-
-#: src\WeatherFaxImage.cpp:609
-msgid "Graphics hardware not supported (Disable OpenGL)\n"
-msgstr "Perangkat keras grafis tidak didukung (Nonaktifkan OpenGL)\n"
-
-#: src\WeatherFaxUI.cpp:23
-msgid "Fax"
-msgstr "Fax"
-
-#: src\WeatherFaxUI.cpp:35 src\WeatherFaxUI.cpp:147
-msgid "&Internet"
-msgstr "&Internet"
-
-#: src\WeatherFaxUI.cpp:39 src\WeatherFaxUI.cpp:143
-msgid "&HF Radio Schedules"
-msgstr "&Jadwal Radio HF"
-
-#: src\WeatherFaxUI.cpp:42 src\WeatherFaxUI.cpp:121
-msgid "&Delete"
-msgstr "&Menghapus"
-
-#: src\WeatherFaxUI.cpp:46 src\WeatherFaxUI.cpp:127
-msgid "&Preferences"
-msgstr "&Pereferensi"
-
-#: src\WeatherFaxUI.cpp:49 src\WeatherFaxUI.cpp:115
-msgid "&Goto"
-msgstr "&Pergike"
-
-#: src\WeatherFaxUI.cpp:53
+#: src/WeatherFax.cpp:531 src/WeatherFaxUI.cpp:54
 msgid "File"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:55 src\WeatherFaxUI.cpp:106
-msgid "&Open"
-msgstr "&Buka"
-
-#: src\WeatherFaxUI.cpp:58 src\WeatherFaxUI.cpp:109
-msgid "Save &As"
-msgstr "Simpan &Sebagai"
-
-#: src\WeatherFaxUI.cpp:61 src\WeatherFaxUI.cpp:118
-msgid "E&xport"
-msgstr "Ekspor"
-
-#: src\WeatherFaxUI.cpp:77
-msgid "Transparency"
-msgstr "Transparansi"
-
-#: src\WeatherFaxUI.cpp:93
-msgid "Invert"
-msgstr "Membalikkan"
-
-#: src\WeatherFaxUI.cpp:112
-msgid "&Edit"
-msgstr "&Edit"
-
-#: src\WeatherFaxUI.cpp:133
-msgid "&Close"
-msgstr "&Tutup"
-
-#: src\WeatherFaxUI.cpp:136
-msgid "&File"
-msgstr "&Berkas"
-
-#: src\WeatherFaxUI.cpp:139
-msgid "&Capture"
-msgstr ""
-
-#: src\WeatherFaxUI.cpp:153
-msgid "&Update data sources"
-msgstr ""
-
-#: src\WeatherFaxUI.cpp:156
-msgid "&Retrieve"
-msgstr "&Ambil"
-
-#: src\WeatherFaxUI.cpp:160
-msgid "&About"
-msgstr "&Tentang"
-
-#: src\WeatherFaxUI.cpp:163
-msgid "&Help"
-msgstr "&Membantu"
-
-#: src\WeatherFaxUI.cpp:270
-msgid "Contains"
-msgstr "Mengandung"
-
-#: src\WeatherFaxUI.cpp:277 src\WeatherFaxUI.cpp:663
-msgid "Lat"
-msgstr "Lat"
-
-#: src\WeatherFaxUI.cpp:284 src\WeatherFaxUI.cpp:681
-msgid "Lon"
-msgstr "Lon"
-
-#: src\WeatherFaxUI.cpp:291 src\WeatherFaxUI.cpp:688
-msgid "Boat Position"
-msgstr "Posisi Perahu"
-
-#: src\WeatherFaxUI.cpp:294 src\WeatherFaxUI.cpp:691
-msgid "Reset"
-msgstr "Atur ulang"
-
-#: src\WeatherFaxUI.cpp:304
-msgid "Stations"
-msgstr "Stasiun"
-
-#: src\WeatherFaxUI.cpp:320 src\WeatherFaxUI.cpp:357 src\WeatherFaxUI.cpp:708
-#: src\WeatherFaxUI.cpp:754
-msgid "All"
-msgstr "Semua"
-
-#: src\WeatherFaxUI.cpp:323 src\WeatherFaxUI.cpp:711 src\WeatherFaxUI.cpp:759
-#: src\WeatherFaxUI.cpp:958
-msgid "None"
-msgstr "Tidak ada"
-
-#: src\WeatherFaxUI.cpp:336
-msgid "Frequency"
-msgstr "Frekuensi"
-
-#: src\WeatherFaxUI.cpp:346
-msgid "khz min"
-msgstr "khz minimal"
-
-#: src\WeatherFaxUI.cpp:353
-msgid "khz max"
-msgstr "khz maksimal"
-
-#: src\WeatherFaxUI.cpp:372
-msgid "Constraints"
-msgstr "Kendala"
-
-#: src\WeatherFaxUI.cpp:379
-msgid "Has Area"
-msgstr "Memegang Wilayah"
-
-#: src\WeatherFaxUI.cpp:382
-msgid "Has Valid Time"
-msgstr "Memiliki Waktu Yang sah"
-
-#: src\WeatherFaxUI.cpp:391
-msgid "Clear Captures"
-msgstr "Bersihkan Tangkapan"
-
-#: src\WeatherFaxUI.cpp:401 src\WeatherFaxUI.cpp:934 src\WeatherFaxUI.cpp:1792
-msgid "Filter"
-msgstr "Saring"
-
-#: src\WeatherFaxUI.cpp:409
-msgid "Message Box"
-msgstr "Kotak pesan"
-
-#: src\WeatherFaxUI.cpp:418
-msgid "Sound"
-msgstr "Suara"
-
-#: src\WeatherFaxUI.cpp:421
-msgid "Select a file"
-msgstr "Pilih file"
-
-#: src\WeatherFaxUI.cpp:421
-msgid "wav files|*.WAV;*.wav|All files (*.*)|*.*"
-msgstr ""
-
-#: src\WeatherFaxUI.cpp:433
-msgid "External Alarm"
-msgstr "Alarm Luar"
-
-#: src\WeatherFaxUI.cpp:442
-msgid "Skip alarm if previous fax has already tuned"
-msgstr ""
-
-#: src\WeatherFaxUI.cpp:450
-msgid "1 minute alarm"
-msgstr "1 menit larem"
-
-#: src\WeatherFaxUI.cpp:458
-msgid "No Action"
-msgstr "Tidak ada tindakan"
-
-#: src\WeatherFaxUI.cpp:461
-msgid "Capture (uses capture settings in preferences)"
-msgstr ""
-
-#: src\WeatherFaxUI.cpp:473
-msgid "External Command"
-msgstr "Perintah Eksternal"
-
-#: src\WeatherFaxUI.cpp:492
-msgid "Manual Capture (with external program) automatic Open File"
-msgstr "Manual Capture (dengan program eksternal) Open File otomatis"
-
-#: src\WeatherFaxUI.cpp:499
-msgid "Capture Options"
-msgstr "Pilihan Tangkap"
-
-#: src\WeatherFaxUI.cpp:506
-msgid "Select fax images by clicking in the capture (first) column\n\n"
-"Schedules can be sorted by clicking the header column\n\n"
-"The schedules need testing as I can only receive from a few of the possible stations.  Corrections can be made by modifying the WeatherFaxSchedules.xml file. Patches can be submitted via github.\n\n"
-"Automatic control of a ssb radio is desireable as well, however the author only has a tecsun pl-600.  If a suitable radio can be donated, support will be implemented."
-msgstr "Pilih gambar faks dengan mengklik kolom capture (first)\n\n"
-" Jadwal dapat diurutkan dengan mengklik kolom header\n\n"
-" Jadwal membutuhkan pengujian karena saya hanya dapat menerima dari beberapa stasiun yang mungkin. Koreksi dapat dilakukan dengan memodifikasi file WeatherFaxSchedules.xml. Patch bisa dikirim via github.\n\n"
-" Kontrol otomatis dari radio ssb juga diinginkan, namun penulis hanya memiliki tecsun pl-600. Jika radio yang sesuai bisa disumbangkan, dukungan akan diimplementasikan."
-
-#: src\WeatherFaxUI.cpp:514 src\WeatherFaxUI.cpp:1305
-#: src\WeatherFaxWizard.cpp:939
-msgid "Information"
-msgstr "Informasi"
-
-#: src\WeatherFaxUI.cpp:519
-msgid "Capture Status"
-msgstr "Status Tangkap"
-
-#: src\WeatherFaxUI.cpp:535 src\WeatherFaxUI.cpp:765 src\WeatherFaxUI.cpp:1911
-msgid "Close"
-msgstr "Akrab"
-
-#: src\WeatherFaxUI.cpp:636
+#: src/WeatherFax.cpp:532 src/WeatherFaxUI.cpp:686
 msgid "Retrieve"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:646
+#: src/WeatherFax.cpp:533
+#, fuzzy
+msgid "Help"
+msgstr "&Membantu"
+
+#: src/WeatherFax.cpp:597
+#, fuzzy
+msgid "Fax transparency"
+msgstr "Transparansi"
+
+#: src/WeatherFax.cpp:599
+msgid "Background"
+msgstr ""
+
+#: src/WeatherFax.cpp:685
+msgid ""
+"Audio capture is not available on Android.\n"
+"\n"
+"Capture records the sound of a radio fax with a microphone and decodes it. On "
+"Android, record the fax as a WAV file with another app, then open it with "
+"File > Open."
+msgstr ""
+
+#: src/WeatherFax.cpp:727
+msgid "Audio Capture"
+msgstr "Penawanan Audio"
+
+#: src/WeatherFax.cpp:746
+msgid "The file does not exist or cannot be read."
+msgstr ""
+
+#: src/WeatherFax.cpp:757
+msgid "The file is empty: the download may have failed."
+msgstr ""
+
+#: src/WeatherFax.cpp:778
+msgid "The TIFF image could not be read: "
+msgstr ""
+
+#: src/WeatherFax.cpp:791
+msgid "try to execute :"
+msgstr "coba untuk eksekusi :"
+
+#: src/WeatherFax.cpp:826
+msgid ""
+"The file is a web page, not an image: the server probably sent an error page."
+msgstr ""
+
+#: src/WeatherFax.cpp:828
+msgid "The image format is not supported."
+msgstr ""
+
+#: src/WeatherFax.cpp:841
+msgid "Failed to load input file: "
+msgstr "Gagal memuat masukan berkas: "
+
+#: src/WeatherFax.cpp:925
+msgid "Choose a file"
+msgstr ""
+
+#: src/WeatherFax.cpp:925
+msgid ""
+"Supported Files|*.BMP;*.bmp;*.XBM;*.xbm;*.XPM;*.xpm;*.TIF;*.tif;*.TIFF;*.tiff;"
+"*.GIF;*.gif;*.JPEG;*.jpeg;*.JPG;*.jpg;*.PNM;*.pnm;*.PNG;*.png;*.PCX;*.pcx;*."
+"PICT;*.pict;*.TGA;*.tga;*.WAV;*.wav|All files (*.*)|*.*"
+msgstr ""
+"Berkas yang Didukung|*.BMP;*.bmp;*.XBM;*.xbm;*.XPM;*.xpm;*.TIF;*.tif;*.TIFF;*."
+"tiff;*.GIF;*.gif;*.JPEG;*.jpeg;*.JPG;*.jpg;*.PNM;*.pnm;*.PNG;*.png;*.PCX;*."
+"pcx;*.PICT;*.pict;*.TGA;*.tga;*.WAV;*.wav|Semua berkas (*.*)|*.*"
+
+#: src/WeatherFax.cpp:936
+msgid "Cannot open audio weather fax already in progress."
+msgstr "Tidak bisa membuka faks cuaca audio ketika sedang berlangsung."
+
+#: src/WeatherFax.cpp:956
+msgid "Save Weather Fax To Image"
+msgstr "Melindungi Cuaca Fax Untuk Gambar"
+
+#: src/WeatherFax.cpp:958
+msgid "All files (*.*)|*.*"
+msgstr ""
+
+#: src/WeatherFax.cpp:970
+msgid "Failed to save file: "
+msgstr "Gagal menyimpan berkas: "
+
+#: src/WeatherFax.cpp:1029
+msgid "Save Weather Fax To KAP"
+msgstr "Melindungi cuaca Fax untuk KAP"
+
+#: src/WeatherFax.cpp:1031
+msgid "KAP Files|*.KAP;*.kap|All files (*.*)|*.*"
+msgstr "File KAP|*.KAP;*.kap|Semua file (*.*)|*.*"
+
+#: src/WeatherFax.cpp:1190
+msgid "WeatherFax Data update"
+msgstr ""
+
+#: src/WeatherFax.cpp:1260
+msgid "Installation xml files updated."
+msgstr ""
+
+#: src/WeatherFax.cpp:1262
+msgid "User writable coordinateSets.xml renamed to CoordinateSets.xml.save"
+msgstr ""
+
+#: src/WeatherFax.cpp:1264
+msgid "If you have customizations in these files you can merge them manually."
+msgstr ""
+
+#: src/WeatherFaxImage.cpp:453
+msgid "Resulting image has negative dimensions, aborting\n"
+msgstr "Gambar yang dihasilkan memiliki dimensi negatif, menggagalkan\n"
+
+#: src/WeatherFaxImage.cpp:454 src/WeatherFaxImage.cpp:468
+msgid "Mapping Failed"
+msgstr "Pemetaan gagal"
+
+#: src/WeatherFaxImage.cpp:465
+#, c-format
+msgid ""
+"Resulting image larger than %dMB\n"
+"Try changing size parameter to a smaller value. (less than %.2f)\n"
+"aborting\n"
+msgstr ""
+"Gambar dihasilkan lebih besar dari %dMB\n"
+"Coba nilai yang lebih kecil. (kurang dari %.2f) \n"
+"menggagalkan\n"
+
+#: src/WeatherFaxImage.cpp:476
+msgid "Mapping Weather Fax Image"
+msgstr "Pemetaan Foto Fak Cuaca"
+
+#: src/WeatherFaxImage.cpp:476
+msgid "Weather Fax Mapper"
+msgstr "Pemetaan fac cuaca"
+
+#: src/WeatherFaxImage.cpp:614
+msgid "Graphics hardware not supported (Disable OpenGL)\n"
+msgstr "Perangkat keras grafis tidak didukung (Nonaktifkan OpenGL)\n"
+
+#: src/WeatherFaxUI.cpp:24
+msgid "Fax"
+msgstr "Fax"
+
+#: src/WeatherFaxUI.cpp:36 src/WeatherFaxUI.cpp:139
+msgid "&Internet"
+msgstr "&Internet"
+
+#: src/WeatherFaxUI.cpp:40 src/WeatherFaxUI.cpp:135
+msgid "&HF Radio Schedules"
+msgstr "&Jadwal Radio HF"
+
+#: src/WeatherFaxUI.cpp:43 src/WeatherFaxUI.cpp:113
+msgid "&Delete"
+msgstr "&Menghapus"
+
+#: src/WeatherFaxUI.cpp:47 src/WeatherFaxUI.cpp:119
+msgid "&Preferences"
+msgstr "&Pereferensi"
+
+#: src/WeatherFaxUI.cpp:50 src/WeatherFaxUI.cpp:107
+msgid "&Goto"
+msgstr "&Pergike"
+
+#: src/WeatherFaxUI.cpp:56 src/WeatherFaxUI.cpp:98
+msgid "&Open"
+msgstr "&Buka"
+
+#: src/WeatherFaxUI.cpp:59 src/WeatherFaxUI.cpp:101
+msgid "Save &As"
+msgstr "Simpan &Sebagai"
+
+#: src/WeatherFaxUI.cpp:62 src/WeatherFaxUI.cpp:110
+msgid "E&xport"
+msgstr "Ekspor"
+
+#: src/WeatherFaxUI.cpp:78
+msgid "Transparency"
+msgstr "Transparansi"
+
+#: src/WeatherFaxUI.cpp:86
+msgid "Invert"
+msgstr "Membalikkan"
+
+#: src/WeatherFaxUI.cpp:104
+msgid "&Edit"
+msgstr "&Edit"
+
+#: src/WeatherFaxUI.cpp:125
+msgid "&Close"
+msgstr "&Tutup"
+
+#: src/WeatherFaxUI.cpp:128
+msgid "&File"
+msgstr "&Berkas"
+
+#: src/WeatherFaxUI.cpp:131
+msgid "&Capture"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:145
+msgid "&Update data sources"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:148
+msgid "&Retrieve"
+msgstr "&Ambil"
+
+#: src/WeatherFaxUI.cpp:152
+msgid "&About"
+msgstr "&Tentang"
+
+#: src/WeatherFaxUI.cpp:155
+msgid "&Help"
+msgstr "&Membantu"
+
+#: src/WeatherFaxUI.cpp:249
+msgid "Radio Faxes"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:272
+msgid "Contains"
+msgstr "Mengandung"
+
+#: src/WeatherFaxUI.cpp:279 src/WeatherFaxUI.cpp:717
+msgid "Lat"
+msgstr "Lat"
+
+#: src/WeatherFaxUI.cpp:286 src/WeatherFaxUI.cpp:735
+msgid "Lon"
+msgstr "Lon"
+
+#: src/WeatherFaxUI.cpp:293 src/WeatherFaxUI.cpp:742
+msgid "Boat Position"
+msgstr "Posisi Perahu"
+
+#: src/WeatherFaxUI.cpp:296 src/WeatherFaxUI.cpp:745
+msgid "Reset"
+msgstr "Atur ulang"
+
+#: src/WeatherFaxUI.cpp:306
+msgid "Stations"
+msgstr "Stasiun"
+
+#: src/WeatherFaxUI.cpp:325 src/WeatherFaxUI.cpp:362 src/WeatherFaxUI.cpp:777
+#: src/WeatherFaxUI.cpp:812
+msgid "All"
+msgstr "Semua"
+
+#: src/WeatherFaxUI.cpp:328 src/WeatherFaxUI.cpp:780 src/WeatherFaxUI.cpp:815
+#: src/WeatherFaxUI.cpp:1022
+msgid "None"
+msgstr "Tidak ada"
+
+#: src/WeatherFaxUI.cpp:341
+msgid "Frequency"
+msgstr "Frekuensi"
+
+#: src/WeatherFaxUI.cpp:351
+msgid "khz min"
+msgstr "khz minimal"
+
+#: src/WeatherFaxUI.cpp:358
+msgid "khz max"
+msgstr "khz maksimal"
+
+#: src/WeatherFaxUI.cpp:377
+msgid "Constraints"
+msgstr "Kendala"
+
+#: src/WeatherFaxUI.cpp:384
+msgid "Has Area"
+msgstr "Memegang Wilayah"
+
+#: src/WeatherFaxUI.cpp:387
+msgid "Has Valid Time"
+msgstr "Memiliki Waktu Yang sah"
+
+#: src/WeatherFaxUI.cpp:393
+msgid "Clear Captures"
+msgstr "Bersihkan Tangkapan"
+
+#: src/WeatherFaxUI.cpp:406 src/WeatherFaxUI.cpp:998 src/WeatherFaxUI.cpp:1855
+msgid "Filter"
+msgstr "Saring"
+
+#: src/WeatherFaxUI.cpp:423
+msgid "Message Box"
+msgstr "Kotak pesan"
+
+#: src/WeatherFaxUI.cpp:435
+msgid "Sound"
+msgstr "Suara"
+
+#: src/WeatherFaxUI.cpp:438
+msgid "Select a file"
+msgstr "Pilih file"
+
+#: src/WeatherFaxUI.cpp:438
+msgid "wav files|*.WAV;*.wav|All files (*.*)|*.*"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:450
+msgid "External Alarm"
+msgstr "Alarm Luar"
+
+#: src/WeatherFaxUI.cpp:454
+msgid "aplay /usr/local/share/opencpn/sounds/2bells.wav"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:465 src/WeatherFaxUI.cpp:525
+msgid "Skip alarm if previous fax has already tuned"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:479
+msgid "1 minute alarm"
+msgstr "1 menit larem"
+
+#: src/WeatherFaxUI.cpp:491
+msgid "No Action"
+msgstr "Tidak ada tindakan"
+
+#: src/WeatherFaxUI.cpp:494
+msgid "Capture (uses capture settings in preferences)"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:506
+msgid "External Command"
+msgstr "Perintah Eksternal"
+
+#: src/WeatherFaxUI.cpp:509 src/WeatherFaxUI.cpp:510
+msgid "arecord -f S16_LE"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:511
+#, c-format
+msgid "rtl_fm -M usb -g 47 -s 1800k -r 8k -f %frequency -p 38"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:515
+msgid "|"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:535
+msgid "Capture Options"
+msgstr "Pilihan Tangkap"
+
+#: src/WeatherFaxUI.cpp:549
+#, fuzzy
+msgid ""
+"Select fax images by clicking in the capture (first) olumn.\n"
+"Schedules can be sorted by clicking the header column.\n"
+"\n"
+"The schedules need testing, only a few stations are recieved with Tecsun "
+"pl-600. \n"
+"Corrections can be made by modifying the WeatherFaxSchedules.xml file.\n"
+" Patches can be submitted via github. \n"
+"\n"
+"Automatic control of a ssb radio is desireable, however the author only has a "
+"tecsun pl-600.  \n"
+"If a suitable radio can be donated, support will be implemented."
+msgstr ""
+"Pilih gambar faks dengan mengklik kolom capture (first)\n"
+"\n"
+" Jadwal dapat diurutkan dengan mengklik kolom header\n"
+"\n"
+" Jadwal membutuhkan pengujian karena saya hanya dapat menerima dari beberapa "
+"stasiun yang mungkin. Koreksi dapat dilakukan dengan memodifikasi file "
+"WeatherFaxSchedules.xml. Patch bisa dikirim via github.\n"
+"\n"
+" Kontrol otomatis dari radio ssb juga diinginkan, namun penulis hanya "
+"memiliki tecsun pl-600. Jika radio yang sesuai bisa disumbangkan, dukungan "
+"akan diimplementasikan."
+
+#: src/WeatherFaxUI.cpp:560 src/WeatherFaxUI.cpp:1368
+#: src/WeatherFaxWizard.cpp:947
+msgid "Information"
+msgstr "Informasi"
+
+#: src/WeatherFaxUI.cpp:585 src/WeatherFaxUI.cpp:751 src/WeatherFaxUI.cpp:1977
+msgid "Close"
+msgstr "Akrab"
+
+#: src/WeatherFaxUI.cpp:698
 msgid "Selected"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:701
+#: src/WeatherFaxUI.cpp:756
+msgid "X"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:768
 msgid "Servers"
 msgstr "Server-server"
 
-#: src\WeatherFaxUI.cpp:734
+#: src/WeatherFaxUI.cpp:803
 msgid "Regions"
 msgstr "Wilayah"
 
-#: src\WeatherFaxUI.cpp:866
+#: src/WeatherFaxUI.cpp:930
 msgid "Decoder"
 msgstr "Mahir sandi"
 
-#: src\WeatherFaxUI.cpp:878 src\WeatherFaxWizard.cpp:138
-#: src\WeatherFaxWizard.cpp:235 src\WeatherFaxWizard.cpp:250
+#: src/WeatherFaxUI.cpp:942 src/WeatherFaxWizard.cpp:140
+#: src/WeatherFaxWizard.cpp:237 src/WeatherFaxWizard.cpp:252
 msgid "Stop"
 msgstr "Berhenti"
 
-#: src\WeatherFaxUI.cpp:881
+#: src/WeatherFaxUI.cpp:945
 msgid "Options"
 msgstr "Pilihan"
 
-#: src\WeatherFaxUI.cpp:902
+#: src/WeatherFaxUI.cpp:966
 msgid "frequency"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:909
+#: src/WeatherFaxUI.cpp:973
 msgid "N/A"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:923
+#: src/WeatherFaxUI.cpp:987
 msgid "Image Correction"
 msgstr "Perbaikan Gambar"
 
-#: src\WeatherFaxUI.cpp:937
+#: src/WeatherFaxUI.cpp:1001
 msgid "phase by line"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:954
+#: src/WeatherFaxUI.cpp:1018
 msgid "Rotation"
 msgstr "Putaran"
 
-#: src\WeatherFaxUI.cpp:958
+#: src/WeatherFaxUI.cpp:1022
 msgid "180"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:958
+#: src/WeatherFaxUI.cpp:1022
 msgid "CCW"
 msgstr "CCW"
 
-#: src\WeatherFaxUI.cpp:958
+#: src/WeatherFaxUI.cpp:1022
 msgid "CW"
 msgstr "CW"
 
-#: src\WeatherFaxUI.cpp:979 src\WeatherFaxWizard.cpp:237
+#: src/WeatherFaxUI.cpp:1043 src/WeatherFaxWizard.cpp:239
 msgid "Phasing"
 msgstr "Secara bertahap"
 
-#: src\WeatherFaxUI.cpp:994
+#: src/WeatherFaxUI.cpp:1058
 msgid "Skew"
 msgstr "Miring"
 
-#: src\WeatherFaxUI.cpp:1022 src\WeatherFaxUI.cpp:1318 src\WeatherFaxUI.cpp:1405
+#: src/WeatherFaxUI.cpp:1086 src/WeatherFaxUI.cpp:1381 src/WeatherFaxUI.cpp:1466
 msgid "a page"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1040 src\WeatherFaxUI.cpp:1335
+#: src/WeatherFaxUI.cpp:1103 src/WeatherFaxUI.cpp:1396
 msgid "Image Coordinates"
 msgstr "Koordinat Gambar"
 
-#: src\WeatherFaxUI.cpp:1052
+#: src/WeatherFaxUI.cpp:1115
 msgid "Remove"
 msgstr "Menghapus"
 
-#: src\WeatherFaxUI.cpp:1069 src\WeatherFaxUI.cpp:1092 src\WeatherFaxUI.cpp:1342
-#: src\WeatherFaxUI.cpp:1365
+#: src/WeatherFaxUI.cpp:1132 src/WeatherFaxUI.cpp:1155 src/WeatherFaxUI.cpp:1403
+#: src/WeatherFaxUI.cpp:1426
 msgid "Coord Y/X"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1074 src\WeatherFaxUI.cpp:1097 src\WeatherFaxUI.cpp:1347
-#: src\WeatherFaxUI.cpp:1370
+#: src/WeatherFaxUI.cpp:1137 src/WeatherFaxUI.cpp:1160 src/WeatherFaxUI.cpp:1408
+#: src/WeatherFaxUI.cpp:1431
 msgid "Lat/Lon"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1124
+#: src/WeatherFaxUI.cpp:1187
 msgid "Minutes"
 msgstr "Menit"
 
-#: src\WeatherFaxUI.cpp:1196
+#: src/WeatherFaxUI.cpp:1259
 msgid "Lat/Lon Minutes"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1199
-msgid "+ Lat/Lon for N/E\n"
+#: src/WeatherFaxUI.cpp:1262
+msgid ""
+"+ Lat/Lon for N/E\n"
 "- Lat/Lon for S/W"
-msgstr "+ Lat/Lon untuk N/E\n"
+msgstr ""
+"+ Lat/Lon untuk N/E\n"
 "- Lat/Lon untuk S/W"
 
-#: src\WeatherFaxUI.cpp:1217
+#: src/WeatherFaxUI.cpp:1280
 msgid "Coordinates Mapping Correction"
 msgstr "Koreksi Koordinat Pemetaan"
 
-#: src\WeatherFaxUI.cpp:1222
+#: src/WeatherFaxUI.cpp:1285
 msgid "Input Type"
 msgstr "Jenis masukan"
 
-#: src\WeatherFaxUI.cpp:1226
+#: src/WeatherFaxUI.cpp:1289
 msgid "conic"
 msgstr "kerucut"
 
-#: src\WeatherFaxUI.cpp:1226
+#: src/WeatherFaxUI.cpp:1289
 msgid "fixed-flat"
 msgstr "tetap-datar"
 
-#: src\WeatherFaxUI.cpp:1226
+#: src/WeatherFaxUI.cpp:1289
 msgid "mercator"
 msgstr "mercator"
 
-#: src\WeatherFaxUI.cpp:1226
+#: src/WeatherFaxUI.cpp:1289
 msgid "polar"
 msgstr "kutub"
 
-#: src\WeatherFaxUI.cpp:1232
+#: src/WeatherFaxUI.cpp:1295
 msgid "Output Type"
 msgstr "Jenis keluaran"
 
-#: src\WeatherFaxUI.cpp:1236
+#: src/WeatherFaxUI.cpp:1299
 msgid "Mercator"
 msgstr "Mercator"
 
-#: src\WeatherFaxUI.cpp:1240
+#: src/WeatherFaxUI.cpp:1303
 msgid "Size"
 msgstr "Ukuran"
 
-#: src\WeatherFaxUI.cpp:1247
+#: src/WeatherFaxUI.cpp:1307 src/WeatherFaxUI.cpp:1314 src/WeatherFaxUI.cpp:1321
+msgid "1"
+msgstr ""
+
+#: src/WeatherFaxUI.cpp:1310
 msgid "W/H"
 msgstr "W/H"
 
-#: src\WeatherFaxUI.cpp:1254
+#: src/WeatherFaxUI.cpp:1317
 msgid "True Width Ratio"
 msgstr "Rasio lebar sebenarnya"
 
-#: src\WeatherFaxUI.cpp:1267
+#: src/WeatherFaxUI.cpp:1330
 msgid "Pole X"
 msgstr "Tiang X"
 
-#: src\WeatherFaxUI.cpp:1274
+#: src/WeatherFaxUI.cpp:1337
 msgid "Pole Y"
 msgstr "Tiang Y"
 
-#: src\WeatherFaxUI.cpp:1281
+#: src/WeatherFaxUI.cpp:1344
 msgid "Equator Y"
 msgstr "Khatulistiwa Y"
 
-#: src\WeatherFaxUI.cpp:1296
+#: src/WeatherFaxUI.cpp:1359
 msgid "Get Equator"
 msgstr "Dapatkan Khatulistiwa"
 
-#: src\WeatherFaxUI.cpp:1299
+#: src/WeatherFaxUI.cpp:1362
 msgid "Get Mapping "
 msgstr "Mendapatkan peta "
 
-#: src\WeatherFaxUI.cpp:1302
+#: src/WeatherFaxUI.cpp:1365
 msgid "GetAspectRatio"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1415
+#: src/WeatherFaxUI.cpp:1476
 msgid "<< Prev"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1418
+#: src/WeatherFaxUI.cpp:1479
 msgid "Next >>"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1421
+#: src/WeatherFaxUI.cpp:1482
 msgid "Cancel"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1563
+#: src/WeatherFaxUI.cpp:1625
 msgid "HF Schedules"
 msgstr "Jadwal HF"
 
-#: src\WeatherFaxUI.cpp:1570
+#: src/WeatherFaxUI.cpp:1632
 msgid "Load Schedules at Startup"
 msgstr "Muatkan Jadwal di Startup"
 
-#: src\WeatherFaxUI.cpp:1580
+#: src/WeatherFaxUI.cpp:1642
 msgid "capture"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1589
+#: src/WeatherFaxUI.cpp:1651
 msgid "Sample Rate"
 msgstr "Rating sampel"
 
-#: src\WeatherFaxUI.cpp:1593
+#: src/WeatherFaxUI.cpp:1655
 msgid "16000"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1593
+#: src/WeatherFaxUI.cpp:1655
 msgid "48000"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1593
+#: src/WeatherFaxUI.cpp:1655
 msgid "8000"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1599
+#: src/WeatherFaxUI.cpp:1661
 msgid "Device Index"
 msgstr "Petunjuk Perangkat"
 
-#: src\WeatherFaxUI.cpp:1610
+#: src/WeatherFaxUI.cpp:1672
 msgid "audio"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1617
+#: src/WeatherFaxUI.cpp:1679
 msgid "device index"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1624
+#: src/WeatherFaxUI.cpp:1686
 msgid "error ppm"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1631
+#: src/WeatherFaxUI.cpp:1693
 msgid "upconverter mhz"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1642
+#: src/WeatherFaxUI.cpp:1704
 msgid "rtlsdr"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1649
+#: src/WeatherFaxUI.cpp:1711
 msgid "Export"
 msgstr "Pengeluaran"
 
-#: src\WeatherFaxUI.cpp:1661
+#: src/WeatherFaxUI.cpp:1723
 msgid "Reduce to"
 msgstr "Mengurangi untuk"
 
-#: src\WeatherFaxUI.cpp:1668
+#: src/WeatherFaxUI.cpp:1730
 msgid "Colors"
 msgstr "Warna-warna"
 
-#: src\WeatherFaxUI.cpp:1675
+#: src/WeatherFaxUI.cpp:1737
 msgid "Recommended 4, 16, 64, or 256"
 msgstr "Disarankan 4, 16, 64, atau 256"
 
-#: src\WeatherFaxUI.cpp:1680
+#: src/WeatherFaxUI.cpp:1742
 msgid "Depth"
 msgstr "Kedalaman"
 
-#: src\WeatherFaxUI.cpp:1687
+#: src/WeatherFaxUI.cpp:1749
 msgid "Meters"
 msgstr "Meter"
 
-#: src\WeatherFaxUI.cpp:1690
+#: src/WeatherFaxUI.cpp:1752
 msgid "Fathoms"
 msgstr "Mengerti"
 
-#: src\WeatherFaxUI.cpp:1704
+#: src/WeatherFaxUI.cpp:1766
 msgid "fix sounding datum"
 msgstr "memperbaiki datum yang terdengar"
 
-#: src\WeatherFaxUI.cpp:1757
+#: src/WeatherFaxUI.cpp:1820
 msgid "Audio Decoding Options"
 msgstr "Pilihan Decoding Audio"
 
-#: src\WeatherFaxUI.cpp:1764
+#: src/WeatherFaxUI.cpp:1827
 msgid "Image Width"
 msgstr "Lebar gambar"
 
-#: src\WeatherFaxUI.cpp:1771
+#: src/WeatherFaxUI.cpp:1834
 msgid "Bits per Pixel"
 msgstr "Bit per Piksel"
 
-#: src\WeatherFaxUI.cpp:1778
+#: src/WeatherFaxUI.cpp:1841
 msgid "Carrier"
 msgstr "Pengangkut"
 
-#: src\WeatherFaxUI.cpp:1785
+#: src/WeatherFaxUI.cpp:1848
 msgid "Deviation"
 msgstr "Deviasi"
 
-#: src\WeatherFaxUI.cpp:1796
+#: src/WeatherFaxUI.cpp:1859
 msgid "middle"
 msgstr "tengah"
 
-#: src\WeatherFaxUI.cpp:1796
+#: src/WeatherFaxUI.cpp:1859
 msgid "narrow"
 msgstr "sempit"
 
-#: src\WeatherFaxUI.cpp:1796
+#: src/WeatherFaxUI.cpp:1859
 msgid "wide"
 msgstr "lebar"
 
-#: src\WeatherFaxUI.cpp:1802
+#: src/WeatherFaxUI.cpp:1865
 msgid "Saturation Threshold"
 msgstr "Ambang Batas Saturasi"
 
-#: src\WeatherFaxUI.cpp:1817
-msgid "Skip start, stop and \n"
+#: src/WeatherFaxUI.cpp:1880
+msgid ""
+"Skip start, stop and \n"
 "phasing detection"
-msgstr "Lewati start, stop dan\n"
+msgstr ""
+"Lewati start, stop dan\n"
 " phasing detection"
 
-#: src\WeatherFaxUI.cpp:1820
+#: src/WeatherFaxUI.cpp:1883
 msgid "Include header data in image"
 msgstr "Sertakan data header pada gambar"
 
-#: src\WeatherFaxUI.cpp:1834
+#: src/WeatherFaxUI.cpp:1897
 msgid "Done"
 msgstr "Selesai"
 
-#: src\WeatherFaxUI.cpp:1888
+#: src/WeatherFaxUI.cpp:1952
 msgid "Weather Fax Plugin Version"
 msgstr ""
 
-#: src\WeatherFaxUI.cpp:1899
-msgid "The weatherfax plugin for opencpn is intended to reduce the amount of user interaction to receive weather faxes and optionally overlay them directly onto charts.\n\n"
-"This includes a fax decoder, which converts radio fax audio into images.\n\n"
-"To get started, open either an image or recorded wav audio file of a ssb radio fax transmission from the file menu, or select an option from the retrieve menu.\n\n"
-"Source Code:\n"
-"https://github.com/seandepagnier/weatherfax_pi\n\n"
+#: src/WeatherFaxUI.cpp:1963
+#, fuzzy
+msgid ""
+"The weatherfax plugin is intended to reduce  user interaction to receive "
+"weather faxes and overlay them directly onto charts.  The fax decoder "
+"converts radio fax audio into images.\n"
+"\n"
+"To get started, open either an image or recorded wav audio file of a ssb "
+"radio fax transmission from the file menu, or select an option from the "
+"retrieve menu.\n"
+"\n"
+"Source Code:  https://github.com/seandepagnier/weatherfax_pi\n"
+"\n"
 "Many thanks to translators and testers."
-msgstr "Plugin weatherfax untuk opencpn dimaksudkan untuk mengurangi jumlah interaksi pengguna untuk menerima faks cuaca dan secara opsional menayangkannya langsung ke grafik.\n\n"
-" Ini termasuk decoder faks, yang mengubah faks faks radio menjadi gambar.\n\n"
-" Untuk memulai, buka file audio atau rekaman wav dari transmisi faks ssb radio dari menu file, atau pilih opsi dari menu retrieve.\n\n"
+msgstr ""
+"Plugin weatherfax untuk opencpn dimaksudkan untuk mengurangi jumlah interaksi "
+"pengguna untuk menerima faks cuaca dan secara opsional menayangkannya "
+"langsung ke grafik.\n"
+"\n"
+" Ini termasuk decoder faks, yang mengubah faks faks radio menjadi gambar.\n"
+"\n"
+" Untuk memulai, buka file audio atau rekaman wav dari transmisi faks ssb "
+"radio dari menu file, atau pilih opsi dari menu retrieve.\n"
+"\n"
 " Kode Sumber:\n"
-" https://github.com/seandepagnier/weatherfax_pi\n\n"
+" https://github.com/seandepagnier/weatherfax_pi\n"
+"\n"
 " Terima kasih banyak kepada penerjemah dan penguji."
 
-#: src\WeatherFaxUI.cpp:1908
+#: src/WeatherFaxUI.cpp:1974
 msgid "About the Author"
 msgstr "Tentang Pengarang"
 
-#: src\WeatherFaxWizard.cpp:44
+#: src/WeatherFaxUI.h:415
+msgid "Weather Fax Preferences"
+msgstr "Preferensi Faks Cuaca"
+
+#: src/WeatherFaxUI.h:480
+msgid "About Weatherfax"
+msgstr "Tentang Weatherfax"
+
+#: src/WeatherFaxWizard.cpp:45
 msgid "Weather Fax Image"
 msgstr "Gambar faks cuaca"
 
-#: src\WeatherFaxWizard.cpp:50
+#: src/WeatherFaxWizard.cpp:51
 msgid "New Coord"
 msgstr "Koord baru"
 
-#: src\WeatherFaxWizard.cpp:234 src\WeatherFaxWizard.cpp:247
+#: src/WeatherFaxWizard.cpp:236 src/WeatherFaxWizard.cpp:249
 msgid "Start"
 msgstr "Mulai"
 
-#: src\WeatherFaxWizard.cpp:237
+#: src/WeatherFaxWizard.cpp:239
 msgid "Image"
 msgstr ""
 
-#: src\WeatherFaxWizard.cpp:353
-msgid "Failed to apply mapping\n"
+#: src/WeatherFaxWizard.cpp:355
+msgid ""
+"Failed to apply mapping\n"
 "Check Mapping Correction Parameters"
-msgstr "Gagal menerapkan pemetaan\n"
+msgstr ""
+"Gagal menerapkan pemetaan\n"
 " Periksa Parameter Koreksi Pemetaan"
 
-#: src\WeatherFaxWizard.cpp:354 src\WeatherFaxWizard.cpp:495
-#: src\WeatherFaxWizard.cpp:639 src\WeatherFaxWizard.cpp:728
-#: src\WeatherFaxWizard.cpp:744
+#: src/WeatherFaxWizard.cpp:356 src/WeatherFaxWizard.cpp:503
+#: src/WeatherFaxWizard.cpp:647 src/WeatherFaxWizard.cpp:736
+#: src/WeatherFaxWizard.cpp:752
 msgid "Mapping"
 msgstr "Pemetaan"
 
-#: src\WeatherFaxWizard.cpp:493
-msgid "Warning, latitudes on different sides of equator not recommended because of ambiguity of north or south pole"
-msgstr "Peringatan, garis lintang pada khatulistiwa tidak dianjurkan karena ambiguitas dari utara atau kutub selatan"
+#: src/WeatherFaxWizard.cpp:501
+msgid ""
+"Warning, latitudes on different sides of equator not recommended because of "
+"ambiguity of north or south pole"
+msgstr ""
+"Peringatan, garis lintang pada khatulistiwa tidak dianjurkan karena "
+"ambiguitas dari utara atau kutub selatan"
 
-#: src\WeatherFaxWizard.cpp:636
-msgid "Calculating Mapping Failed.\n"
-"Perhaps you have chosen the wrong mapping type for this image, or the coordinates specified are not correct\n"
-msgstr "Menghitung Pemetaan Gagal.\n"
-" Mungkin Anda telah memilih jenis pemetaan yang salah untuk gambar ini, atau koordinat yang ditentukan tidak benar\n"
+#: src/WeatherFaxWizard.cpp:644
+msgid ""
+"Calculating Mapping Failed.\n"
+"Perhaps you have chosen the wrong mapping type for this image, or the "
+"coordinates specified are not correct\n"
+msgstr ""
+"Menghitung Pemetaan Gagal.\n"
+" Mungkin Anda telah memilih jenis pemetaan yang salah untuk gambar ini, atau "
+"koordinat yang ditentukan tidak benar\n"
 
-#: src\WeatherFaxWizard.cpp:727
+#: src/WeatherFaxWizard.cpp:735
 msgid "Calculating Mapping not yet supported.\n"
 msgstr "Menghitung Pemetaan belum didukung.\n"
 
-#: src\WeatherFaxWizard.cpp:743
+#: src/WeatherFaxWizard.cpp:751
 msgid "Calculating Equator not yet supported.\n"
 msgstr "Menghitung Khatulistiwa belum didukung.\n"
 
-#: src\WeatherFaxWizard.cpp:914
-msgid "Mapping allows for scaling, and conversion between coordinate systems\n"
-"Latitudes are +N -S, Longitudes +E -W\n\n"
+#: src/WeatherFaxWizard.cpp:922
+msgid ""
+"Mapping allows for scaling, and conversion between coordinate systems\n"
+"Latitudes are +N -S, Longitudes +E -W\n"
+"\n"
 "For polar mapping mode:\n"
-"Get Mapping parameters calculates the mapping from the coordinates given, but the first coordinate's X value (vertical red line) must align with the pole in polar mode on the vertical meridian\n"
-"Once the coordinates are entered, the mapping should make the the blue latitudes align.  If they are far off, check the input coordinates.\n"
+"Get Mapping parameters calculates the mapping from the coordinates given, but "
+"the first coordinate's X value (vertical red line) must align with the pole "
+"in polar mode on the vertical meridian\n"
+"Once the coordinates are entered, the mapping should make the the blue "
+"latitudes align.  If they are far off, check the input coordinates.\n"
 "Once they are close:\n"
-"First adjust pole X to center the latitudes. Next adjust the Pole Y value until the blue latitude curve closest to the pole is correct. Now, if the second blue latitude is too wide, then the true width ratio needs to be increased, otherwise it should be decreased. Repeat adjusting the Pole Y and true width ratio until both align. It is easiest to calibrate correctly if you use the farthest spaced latitudes available.\n"
-"Once the blue latitudes align perfectly, recompute the equator to ensure the resulting mapping is correct. At this point, the coordinates can be changed to better locations if needed. If true width is very close to 1.0 it probably should be exactly 1.0.\n"
-"It is also possible to go to the next step, adjust the coordinates, then come back to this step and get the mapping parameters again to improve the estimate."
-msgstr "Pemetaan memungkinkan penskalaan, dan konversi antara sistem koordinat\n"
-" Latitudes adalah + N -S, Longitudes + E -W\n\n"
+"First adjust pole X to center the latitudes. Next adjust the Pole Y value "
+"until the blue latitude curve closest to the pole is correct. Now, if the "
+"second blue latitude is too wide, then the true width ratio needs to be "
+"increased, otherwise it should be decreased. Repeat adjusting the Pole Y and "
+"true width ratio until both align. It is easiest to calibrate correctly if "
+"you use the farthest spaced latitudes available.\n"
+"Once the blue latitudes align perfectly, recompute the equator to ensure the "
+"resulting mapping is correct. At this point, the coordinates can be changed "
+"to better locations if needed. If true width is very close to 1.0 it probably "
+"should be exactly 1.0.\n"
+"It is also possible to go to the next step, adjust the coordinates, then come "
+"back to this step and get the mapping parameters again to improve the "
+"estimate."
+msgstr ""
+"Pemetaan memungkinkan penskalaan, dan konversi antara sistem koordinat\n"
+" Latitudes adalah + N -S, Longitudes + E -W\n"
+"\n"
 " Untuk mode pemetaan polar:\n"
-" Dapatkan parameter Pemetaan menghitung pemetaan dari koordinat yang diberikan, namun koordinat pertama Nilai X (garis merah vertikal) harus sejajar dengan kutub dalam mode polar pada meridian vertikal\n"
-" Setelah koordinat dimasukkan, pemetaan harus membuat garis lintang biru sejajar. Jika mereka jauh, periksa koordinat inputnya.\n"
+" Dapatkan parameter Pemetaan menghitung pemetaan dari koordinat yang "
+"diberikan, namun koordinat pertama Nilai X (garis merah vertikal) harus "
+"sejajar dengan kutub dalam mode polar pada meridian vertikal\n"
+" Setelah koordinat dimasukkan, pemetaan harus membuat garis lintang biru "
+"sejajar. Jika mereka jauh, periksa koordinat inputnya.\n"
 " Setelah mereka dekat:\n"
-"Pertama atur tiang X ke tengah garis lintang. Selanjutnya atur nilai Pole Y sampai garis lintang biru yang paling dekat dengan kutub sudah benar. Nah, jika garis lintang biru kedua terlalu lebar, maka rasio lebar sebenarnya perlu ditingkatkan, jika tidak maka harus dikurangi. Ulangi menyesuaikan Pole Y dan true width ratio sampai keduanya menyelaraskan. Paling mudah untuk mengkalibrasi dengan benar jika Anda menggunakan lintang paling jauh yang ada.\n"
-" Setelah garis lintang biru sejajar dengan sempurna, hitung kembali khatulistiwa untuk memastikan pemetaan yang dihasilkan benar. Pada titik ini, koordinat bisa diubah ke lokasi yang lebih baik jika diperlukan. Jika benar lebar sangat dekat dengan 1.0 itu mungkin harus persis 1.0.\n"
-"Hal ini juga memungkinkan untuk pergi ke langkah berikutnya, menyesuaikan koordinat, kemudian kembali ke langkah ini dan mendapatkan parameter pemetaan lagi untuk memperbaiki perkiraan."
+"Pertama atur tiang X ke tengah garis lintang. Selanjutnya atur nilai Pole Y "
+"sampai garis lintang biru yang paling dekat dengan kutub sudah benar. Nah, "
+"jika garis lintang biru kedua terlalu lebar, maka rasio lebar sebenarnya "
+"perlu ditingkatkan, jika tidak maka harus dikurangi. Ulangi menyesuaikan Pole "
+"Y dan true width ratio sampai keduanya menyelaraskan. Paling mudah untuk "
+"mengkalibrasi dengan benar jika Anda menggunakan lintang paling jauh yang "
+"ada.\n"
+" Setelah garis lintang biru sejajar dengan sempurna, hitung kembali "
+"khatulistiwa untuk memastikan pemetaan yang dihasilkan benar. Pada titik ini, "
+"koordinat bisa diubah ke lokasi yang lebih baik jika diperlukan. Jika benar "
+"lebar sangat dekat dengan 1.0 itu mungkin harus persis 1.0.\n"
+"Hal ini juga memungkinkan untuk pergi ke langkah berikutnya, menyesuaikan "
+"koordinat, kemudian kembali ke langkah ini dan mendapatkan parameter pemetaan "
+"lagi untuk memperbaiki perkiraan."
 
-#: src\weatherfax_pi.cpp:72
+#: src/WindowScaling.cpp:151
+msgid "Dialog"
+msgstr ""
+
+#: src/weatherfax_pi.cpp:73
 msgid "WeatherFax"
 msgstr ""
 
-#: src\weatherfax_pi.cpp:76
+#: src/weatherfax_pi.cpp:77
 msgid "Weatherfax"
 msgstr ""
 
-#: src\weatherfax_pi.cpp:371
+#: src/weatherfax_pi.cpp:398
 msgid "WeatherFax Preferences"
 msgstr "Pilihan cuaca fax"
 
+#~ msgid "Manual Capture (with external program) automatic Open File"
+#~ msgstr "Manual Capture (dengan program eksternal) Open File otomatis"
+
+#~ msgid "Capture Status"
+#~ msgstr "Status Tangkap"
