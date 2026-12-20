@@ -24,7 +24,11 @@
  ***************************************************************************
  */
 
+#include <algorithm>
+#include <cctype>
 #include <list>
+#include <string>
+#include <vector>
 
 #include "tinyxml.h"
 
@@ -39,9 +43,14 @@
 #include "georef.h"
 
 #include "wximgkap.h"
+#include "TiffDecoder.h"
+#include "WindowScaling.h"
+
+#include <wx/file.h>
 
 #ifdef __OCPN__ANDROID__
 #include <qdebug.h>
+#include <QImage>
 #endif
 
 /* XPM */
@@ -337,7 +346,6 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
 #ifdef __OCPN__ANDROID__
     GetHandle()->setAttribute(Qt::WA_AcceptTouchEvents);
     GetHandle()->grabGesture(Qt::PanGesture);
-    GetHandle()->setStyleSheet( qtStyleSheet);
 
     m_lFaxes->GetHandle()->setAttribute(Qt::WA_AcceptTouchEvents);
     m_lFaxes->GetHandle()->grabGesture(Qt::PanGesture);
@@ -352,6 +360,25 @@ WeatherFax::WeatherFax( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
                          ( WeatherFax::OnDownTimer ), NULL, this);
 
     CreateAndroidMenuButtons();
+#endif
+
+    SetDayBackground();
+    WindowScaling::Prepare(this);
+    WindowScaling::PrepareMenu(m_menu1, this);
+    WindowScaling::PrepareMenu(m_menu2, this);
+    WindowScaling::PrepareMenu(m_menu3, this);
+    WindowScaling::PrepareMenu(m_menu4, this);
+    Fit();
+}
+
+void WeatherFax::SetDayBackground()
+{
+#ifdef __WXMSW__
+    // The controls sit on the frame itself, and on Windows a frame's own
+    // background is the dark grey of an application workspace; OpenCPN's
+    // day color scheme puts it back. Use the background of a dialog.
+    SetBackgroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_BTNFACE));
+    Refresh();
 #endif
 }
 
@@ -509,9 +536,6 @@ void WeatherFax::CreateAndroidMenuButtons()
         sizer->AddGrowableRow(1);
     } else
         GetSizer()->Insert(0, buttons, 0, wxEXPAND);
-
-    Layout();
-    Fit();
 }
 
 void WeatherFax::PopupMenuBelow(wxWindow *button, wxMenu *menu)
@@ -621,49 +645,120 @@ WeatherFaxWizard* WeatherFax::OpenWav(wxString filename, long offset, wxString s
     return wizard;
 }
 
-void WeatherFax::OpenImage(wxString filename, wxString station, wxString area, wxString contents) {
+// Read an image file into img, or say in error why it cannot be read.
+//
+// wxWidgets reads most images, but OpenCPN's wxWidgets on Android has no
+// TIFF support, the format of the NOAA radiofax charts: those are read by
+// the plugin's own TIFF reader, and on Android Qt is tried last.
+static bool LoadFaxImage(const wxString &filename, wxImage &img, wxString &error)
+{
+    std::vector<unsigned char> data;
+    {
+        wxFile file;
+        wxLogNull nolog;
+        if (!wxFileExists(filename) || !file.Open(filename)) {
+            error = _("The file does not exist or cannot be read.");
+            return false;
+        }
+        wxFileOffset length = file.Length();
+        if (length > 0) {
+            data.resize((size_t)length);
+            if (file.Read(data.data(), data.size()) != (ssize_t)data.size())
+                data.clear();
+        }
+    }
+    if (data.empty()) {
+        error = _("The file is empty: the download may have failed.");
+        return false;
+    }
+
+    {
+        wxLogNull nolog;  // a failed attempt here is not an error yet
+        if (!img.CanRead(filename))
+            ::wxInitAllImageHandlers();
+        if (img.CanRead(filename) && img.LoadFile(filename))
+            return true;
+    }
+
+    wxString tifferror;
+    if (tiffdecoder::IsTiff(data.data(), data.size())) {
+        tiffdecoder::Image tiff;
+        std::string reason;
+        if (tiffdecoder::Decode(data.data(), data.size(), tiff, reason)) {
+            img.Create(tiff.width, tiff.height, false);
+            memcpy(img.GetData(), tiff.rgb.data(), tiff.rgb.size());
+            return true;
+        }
+        tifferror = _("The TIFF image could not be read: ") + wxString(reason);
+    }
+
+#ifdef WIN32
+    {
+        // attempt to convert using PVW32Con.exe
+        wxString s = wxFileName::GetPathSeparator();
+        wxString pvw32con =
+            GetPluginDataDir("weatherfax_pi") + s + _T("PVW32Con.exe");
+        if (wxFileExists(pvw32con)) {
+            wxString cmd = pvw32con + _T(" \"") + filename +
+                           _T("\" -t --o \"" + filename + _T("\""));
+            int ret = ::wxExecute(cmd, wxEXEC_SYNC);
+            wxLogMessage(_("try to execute :") + cmd + _T("\nreturn code ") +
+                         wxString::Format(_T("%d"), ret));
+            wxLogNull nolog;
+            if (img.LoadFile(filename))
+                return true;
+        }
+    }
+#endif
+
+#ifdef __OCPN__ANDROID__
+    {
+        QImage qimg;
+        if (qimg.load(QString::fromUtf8(filename.utf8_str().data())) && !qimg.isNull()) {
+            qimg = qimg.convertToFormat(QImage::Format_RGB888);
+            int w = qimg.width(), h = qimg.height();
+            img.Create(w, h, false);
+            for (int y = 0; y < h; y++)
+                memcpy(img.GetData() + (size_t)y * w * 3, qimg.constScanLine(y), w * 3);
+            return true;
+        }
+    }
+#endif
+
+    if (!tifferror.empty()) {
+        error = tifferror;
+        return false;
+    }
+
+    // say what the file is when it is not an image
+    std::string head(data.begin(), data.begin() + std::min<size_t>(data.size(), 512));
+    std::transform(head.begin(), head.end(), head.begin(),
+                   [](char c) { return (char)std::tolower((unsigned char)c); });
+    size_t start = head.find_first_not_of(" \t\r\n");
+    if (start != std::string::npos &&
+        (head.compare(start, 1, "<") == 0 || head.find("<html") != std::string::npos))
+        error = _("The file is a web page, not an image: the server probably sent an error page.");
+    else
+        error = _("The image format is not supported.");
+    return false;
+}
+
+bool WeatherFax::OpenImage(wxString filename, wxString station, wxString area, wxString contents) {
     int transparency = m_sTransparency->GetValue();
     int whitetransparency = m_sWhiteTransparency->GetValue();
     bool invert = m_cInvert->GetValue();
 
     WeatherFaxImageCoordinateList BuiltinCoordList;
     wxImage wimg;
-    if (!wimg.CanRead(filename)) ::wxInitAllImageHandlers();
-
-#ifdef __OCPN__ANDROID__
-    qDebug() << "load file...";
-#endif
-    if (!wimg.LoadFile(filename)) {
-#ifdef WIN32
-        // attempt to convert using PVW32Con.exe
-        wxString s = wxFileName::GetPathSeparator();
-        wxString pvw32con =
-            GetPluginDataDir("weatherfax_pi") + s + _T("PVW32Con.exe");
-        wxString cmd = pvw32con + _T(" \"") + filename +
-                       _T("\" -t --o \"" + filename + _T("\""));
-
-        int ret = ::wxExecute(cmd, wxEXEC_SYNC);
-
-        wxLogMessage(_("try to execute :") + cmd + _T("\nreturn code ") +
-                     wxString::Format(_T("%d"), ret));
-        if (!wimg.LoadFile(filename))
-#endif
-        {
-            wxMessageDialog mdlg(this,
-                                 _("Failed to load input file: ") + filename
-#ifdef __OCPN__ANDROID__
-                                     + _("Android doesn't support tif images")
-#endif
-                                     ,
-                                 _("Weather Fax"), wxOK | wxICON_ERROR);
-            mdlg.ShowModal();
-            return;
-        }
+    wxString error;
+    if (!LoadFaxImage(filename, wimg, error)) {
+        wxMessageDialog mdlg(this, _("Failed to load input file: ") + filename +
+                             _T("\n\n") + error,
+                             _("Weather Fax"), wxOK | wxICON_ERROR);
+        mdlg.ShowModal();
+        return false;
     }
 
-#ifdef __OCPN__ANDROID__
-    qDebug() << "ok";
-#endif
     WeatherFaxImage* img =
         new WeatherFaxImage(wimg, transparency, whitetransparency, invert);
     wxString name =
@@ -698,7 +793,7 @@ void WeatherFax::OpenImage(wxString filename, wxString station, wxString area, w
             }
         } else {
             delete img;
-            return;
+            return true;
         }
     }
 
@@ -716,6 +811,7 @@ wizarddone:
 
     if(BuiltinCoordList.GetCount())
         m_BuiltinCoords.Append(BuiltinCoordList[0]);
+    return true;
 }
 
 void WeatherFax::Goto(int selection)
@@ -965,7 +1061,7 @@ bool WeatherFax::DownloadDataFile( wxString filename )
                                 OCPN_DLDS_ELAPSED_TIME|OCPN_DLDS_ESTIMATED_TIME|OCPN_DLDS_REMAINING_TIME|
                                 OCPN_DLDS_SPEED|OCPN_DLDS_SIZE|OCPN_DLDS_URL|
                                 OCPN_DLDS_CAN_PAUSE|OCPN_DLDS_CAN_ABORT|
-                                OCPN_DLDS_AUTO_CLOSE, 10 );
+                                OCPN_DLDS_AUTO_CLOSE, DOWNLOAD_TIMEOUT );
 
     switch( res )
     {

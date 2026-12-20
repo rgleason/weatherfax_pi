@@ -29,6 +29,7 @@
 #include "WeatherFax.h"
 #include "WeatherFaxWizard.h"
 #include "DecoderOptionsDialog.h"
+#include "WindowScaling.h"
 
 DecoderOptionsDialog::DecoderOptionsDialog(WeatherFaxWizard &wizard)
 #ifndef __WXOSX__
@@ -57,6 +58,7 @@ DecoderOptionsDialog::DecoderOptionsDialog(WeatherFaxWizard &wizard)
 //    FaxDecoder &decoder = m_wizard.m_decoder;
 
     ConfigureDecoder(true);
+    WindowScaling::Prepare(this);
 }
 
 void DecoderOptionsDialog::OnDone( wxCommandEvent& event )

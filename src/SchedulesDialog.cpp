@@ -35,6 +35,7 @@
 #include "weatherfax_pi.h"
 #include "WeatherFaxImage.h"
 #include "WeatherFax.h"
+#include "WindowScaling.h"
 
 SchedulesDialog::SchedulesDialog( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
 #ifndef __WXOSX__
@@ -53,6 +54,7 @@ SchedulesDialog::SchedulesDialog( weatherfax_pi &_weatherfax_pi, wxWindow* paren
     m_cbSound->Disable();
     m_fpSound->Disable();
 #endif
+    WindowScaling::Prepare(this);
 #ifdef __OCPN__ANDROID__
     wxSize s = ::wxGetDisplaySize();
     SetSize(0, 0, s.x, s.y-40);
@@ -119,9 +121,11 @@ void SchedulesDialog::Load(bool force)
     m_bLoaded = true;
 
     // create a image list for the list with check
-    wxImageList *imglist = new wxImageList(20, 20);
-    imglist->Add(wxBitmap(box_xpm));
-    imglist->Add(wxBitmap(check_xpm));
+    double factor = WindowScaling::Factor(this);
+    int size = wxRound(20 * factor);
+    wxImageList *imglist = new wxImageList(size, size);
+    imglist->Add(WindowScaling::ScaledBitmap(box_xpm, factor));
+    imglist->Add(WindowScaling::ScaledBitmap(check_xpm, factor));
     m_lSchedules->AssignImageList(imglist, wxIMAGE_LIST_SMALL);
 
     m_lSchedules->InsertColumn(CAPTURE, _("Capture"));

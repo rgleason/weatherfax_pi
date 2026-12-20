@@ -32,6 +32,7 @@
 #include "DecoderOptionsDialog.h"
 #include "WeatherFaxWizard.h"
 #include "icons.h"
+#include "WindowScaling.h"
 
 WeatherFaxWizard::WeatherFaxWizard( WeatherFaxImage &img,
                                     FaxDecoderCaptureSettings &CaptureSettings,
@@ -100,6 +101,7 @@ WeatherFaxWizard::WeatherFaxWizard( WeatherFaxImage &img,
     m_rbCoord1UnMapped->SetValue(true);
     m_rbCoord1->SetValue(true);
 
+    WindowScaling::Prepare(this);
 #ifdef __OCPN__ANDROID__
     wxSize sz = ::wxGetDisplaySize();
     SetSize(0, 0, sz.x, sz.y-40);
@@ -428,7 +430,7 @@ void WeatherFaxWizard::OnSetSizes( wxInitDialogEvent& event )
     pConf->Read ( _T ( "WizardY" ), &p.y, p.y);
     SetPosition(p);
 
-    wxSize s = wxSize(640, 480);
+    wxSize s = WindowScaling::Scale(wxSize(640, 480), this);
     pConf->Read ( _T ( "WizardW" ), &s.x, s.x);
     pConf->Read ( _T ( "WizardH" ), &s.y, s.y);
     SetSize(s);
@@ -1124,11 +1126,12 @@ void WeatherFaxWizard::OnPaintImage( wxPaintEvent& event)
              x2 = m_sCoord2X->GetValue(), y2 = m_sCoord2Y->GetValue();
         }
 
-        dc.SetPen(wxPen( *wxRED, 1 ));
+        int pen = WindowScaling::Scale(1, this);
+        dc.SetPen(wxPen( *wxRED, pen ));
         dc.DrawLine(x1-x, 0, x1-x, h);
         dc.DrawLine(0, y1-y, w, y1-y);
 
-        dc.SetPen(wxPen( wxColour(32,192,32), 1 ));
+        dc.SetPen(wxPen( wxColour(32,192,32), pen ));
         dc.DrawLine(x2-x, 0, x2-x, h);
         dc.DrawLine(0, y2-y, w, y2-y);
 
@@ -1140,7 +1143,7 @@ void WeatherFaxWizard::OnPaintImage( wxPaintEvent& event)
             double inputtrueratio;
             m_tTrueRatio->GetValue().ToDouble(&inputtrueratio);
 
-            dc.SetPen(wxPen( *wxBLUE, 1 ));
+            dc.SetPen(wxPen( *wxBLUE, pen ));
             dc.SetBrush(wxBrush(*wxBLACK, wxBRUSHSTYLE_TRANSPARENT));
 
             double d;

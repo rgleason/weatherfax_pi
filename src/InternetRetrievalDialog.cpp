@@ -38,6 +38,7 @@
 #include "weatherfax_pi.h"
 #include "WeatherFaxImage.h"
 #include "WeatherFax.h"
+#include "WindowScaling.h"
 
 InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi, wxWindow* parent)
 #ifndef __WXOSX__
@@ -49,6 +50,7 @@ InternetRetrievalDialog::InternetRetrievalDialog( weatherfax_pi &_weatherfax_pi,
       m_bLoaded(false), m_bDisableServers(false), m_bDisableRegions(false),
       m_bDisableFilter(true), m_bRebuilding(false)
 {
+    WindowScaling::Prepare(this);
 #ifdef __OCPN__ANDROID__
     wxSize s = ::wxGetDisplaySize();
     SetSize(0, 0, s.x, s.y-40);
@@ -97,9 +99,11 @@ void InternetRetrievalDialog::Load(bool force)
     m_bLoaded = true;
 
     // create a image list for the list with check
-    wxImageList *imglist = new wxImageList(20, 20);
-    imglist->Add(wxBitmap(box_xpm));
-    imglist->Add(wxBitmap(check_xpm));
+    double factor = WindowScaling::Factor(this);
+    int size = wxRound(20 * factor);
+    wxImageList *imglist = new wxImageList(size, size);
+    imglist->Add(WindowScaling::ScaledBitmap(box_xpm, factor));
+    imglist->Add(WindowScaling::ScaledBitmap(check_xpm, factor));
     m_lUrls->AssignImageList(imglist, wxIMAGE_LIST_SMALL);
 
     m_lUrls->InsertColumn(SCHEDULED, _("Scheduled"));
@@ -652,7 +656,7 @@ Use existing file?"), _("Weather Fax"), wxYES | wxNO | wxCANCEL);
                                                 OCPN_DLDS_ELAPSED_TIME|OCPN_DLDS_ESTIMATED_TIME|OCPN_DLDS_REMAINING_TIME|
                                                 OCPN_DLDS_SPEED|OCPN_DLDS_SIZE|OCPN_DLDS_URL|
                                                 OCPN_DLDS_CAN_PAUSE|OCPN_DLDS_CAN_ABORT|
-                                                OCPN_DLDS_AUTO_CLOSE, 10 );
+                                                OCPN_DLDS_AUTO_CLOSE, DOWNLOAD_TIMEOUT );
 
             switch( res )
             {
@@ -682,7 +686,7 @@ Use existing file?"), _("Weather Fax"), wxYES | wxNO | wxCANCEL);
                                                 OCPN_DLDS_ELAPSED_TIME|OCPN_DLDS_ESTIMATED_TIME|OCPN_DLDS_REMAINING_TIME|
                                                 OCPN_DLDS_SPEED|OCPN_DLDS_SIZE|OCPN_DLDS_URL|
                                                 OCPN_DLDS_CAN_PAUSE|OCPN_DLDS_CAN_ABORT|
-                                                OCPN_DLDS_AUTO_CLOSE, 10 );
+                                                OCPN_DLDS_AUTO_CLOSE, DOWNLOAD_TIMEOUT );
             switch( res )
             {
             case OCPN_DL_NO_ERROR: break;
@@ -706,8 +710,11 @@ Use existing file?"), _("Weather Fax"), wxYES | wxNO | wxCANCEL);
 
 
     loadimage:
-        m_weatherfax_pi.m_pWeatherFax->OpenImage
-            (filename, faxurl->Server + _T(" - ") + faxurl->Region, faxurl->area_name, faxurl->Contents);
+        if(!m_weatherfax_pi.m_pWeatherFax->OpenImage
+           (filename, faxurl->Server + _T(" - ") + faxurl->Region, faxurl->area_name, faxurl->Contents))
+            // not an image (an error page, an empty file): do not offer
+            // it again as already retrieved
+            wxRemoveFile( filename );
 
 
     }

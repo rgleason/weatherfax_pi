@@ -58,7 +58,7 @@ set(LONG_DESCRIPTION "Open image files, decode audio fax to an image, calibrate 
 
 set(VERSION_MAJOR "1")
 set(VERSION_MINOR "10")
-set(VERSION_PATCH "21")
+set(VERSION_PATCH "22")
 set(VERSION_TWEAK "0")
 set(VERSION_DATE "19/12/2026")#DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov58")
@@ -201,6 +201,8 @@ SET(SRCS
             src/WeatherFaxWizard.cpp
             src/WeatherFaxUI.cpp
             src/WeatherFaxImage.cpp
+            src/TiffDecoder.cpp
+            src/WindowScaling.cpp
             src/SchedulesDialog.cpp
             src/InternetRetrievalDialog.cpp
             src/AboutDialog.cpp
@@ -220,6 +222,8 @@ SET (HDRS
 			src/WeatherFax.h
 			src/weatherfax_pi.h
 			src/WeatherFaxImage.h
+			src/TiffDecoder.h
+			src/WindowScaling.h
 			src/WeatherFaxUI.h
 			src/WeatherFaxWizard.h
 			src/wximgkap.h

@@ -1,0 +1,54 @@
+/******************************************************************************
+ *
+ * Project:  OpenCPN
+ * Purpose:  weather fax Plugin
+ *
+ ***************************************************************************
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 3 of the License, or     *
+ *   (at your option) any later version.                                   *
+ ***************************************************************************
+ */
+
+// Make the plugin's windows follow the screen density and OpenCPN's fonts.
+//
+// The layouts in WeatherFaxUI.cpp were drawn for a 96 dpi screen: their
+// fixed sizes are in pixels and their text uses whatever font the toolkit
+// gives. Prepare() gives a window OpenCPN's dialog font, then scales those
+// fixed sizes by how much bigger that font is than a 96 dpi dialog font, so
+// a high density screen, or a larger font chosen in OpenCPN, gets a layout
+// in proportion. On Android it also sets a Qt style sheet sized to the font.
+
+#ifndef _WINDOWSCALING_H_
+#define _WINDOWSCALING_H_
+
+#include <wx/bitmap.h>
+#include <wx/window.h>
+
+class wxMenu;
+
+namespace WindowScaling {
+
+// how much bigger than at 96 dpi the window's text is: 1 or more
+double Factor(wxWindow *window);
+
+// Give a window and its children OpenCPN's dialog font, scale its fixed
+// sizes, and on Android style it. Call once, after the window's controls
+// are made and before it is sized.
+void Prepare(wxWindow *window);
+
+// a menu popped up from a prepared window: on Android, its font and
+// spacing (desktop menus are native and already follow the screen)
+void PrepareMenu(wxMenu *menu, wxWindow *window);
+
+// a bitmap of an XPM image drawn for 96 dpi, scaled by factor
+wxBitmap ScaledBitmap(const char *const *xpm, double factor);
+
+// a size given in 96 dpi pixels, scaled for the window
+int Scale(int pixels, wxWindow *window);
+wxSize Scale(const wxSize &size, wxWindow *window);
+
+}  // namespace WindowScaling
+
+#endif

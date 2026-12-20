@@ -28,6 +28,7 @@
 #include "WeatherFaxImage.h"
 #include "WeatherFax.h"
 #include "icons.h"
+#include "WindowScaling.h"
 #include "pidc.h"
 
 // the class factories, used to create and destroy instances of the PlugIn
@@ -142,6 +143,17 @@ int weatherfax_pi::GetPlugInVersionPost()
 
 wxBitmap *weatherfax_pi::GetPlugInBitmap()
 {
+#ifdef PLUGIN_USE_SVG
+    // OpenCPN scales this to the size of a few characters: start from a
+    // large drawing of the SVG so it stays sharp on dense screens
+    wxFileName fn(GetPluginDataDir("weatherfax_pi"), _T("weatherfax_panel.svg"));
+    fn.AppendDir(_T("data"));
+    if (fn.FileExists()) {
+        wxBitmap bitmap = GetBitmapFromSVGFile(fn.GetFullPath(), 128, 128);
+        if (bitmap.IsOk())
+            return new wxBitmap(bitmap);
+    }
+#endif
     return new wxBitmap(_img_weatherfax->ConvertToImage().Copy());
 }
 
@@ -172,6 +184,8 @@ void weatherfax_pi::SetColorScheme(PI_ColorScheme cs)
     if (NULL == m_pWeatherFax)
         return;
     DimeWindow(m_pWeatherFax);
+    if (cs == PI_GLOBAL_COLOR_SCHEME_RGB || cs == PI_GLOBAL_COLOR_SCHEME_DAY)
+        m_pWeatherFax->SetDayBackground();
 }
 
 void weatherfax_pi::RearrangeWindow()
@@ -400,7 +414,7 @@ void weatherfax_pi::ShowPreferencesDialog( wxWindow* parent )
     dialog->m_rbExportDepthMeters->SetValue(m_bExportDepthMeters);
     dialog->m_tExportSoundingDatum->SetValue(m_sExportSoundingDatum);
 
-    dialog->Fit();
+    WindowScaling::Prepare(dialog);
 
     if(dialog->ShowModal() == wxID_OK)
     {

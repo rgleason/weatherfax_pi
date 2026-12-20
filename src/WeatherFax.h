@@ -32,6 +32,11 @@
 
 #include "WeatherFaxUI.h"
 
+// Seconds a download from the internet may take. Only OpenCPN on Android
+// uses it, for the whole transfer, so a large chart on a slow mobile
+// connection needs more than the 10 seconds it had.
+const int DOWNLOAD_TIMEOUT = 60;
+
 extern const char * box_xpm[];
 extern const char * check_xpm[];
 
@@ -104,11 +109,13 @@ public:
     void WizardFinished(WeatherFaxWizard *wizard);
     bool WizardCleanup(WeatherFaxWizard *wizard);
     WeatherFaxWizard *OpenWav(wxString filename, long offset=0, wxString station=_T(""), wxString area=_T(""), wxString contents=_T(""));
-    void OpenImage(wxString filename, wxString station=_T(""), wxString area=_T(""), wxString contents=_T(""));
+    // false if the file could not be read as an image
+    bool OpenImage(wxString filename, wxString station=_T(""), wxString area=_T(""), wxString contents=_T(""));
     void Goto(int selection);
 
     void UpdateMenuStates();
     void StopDecoder(WeatherFaxWizard *wizard);
+    void SetDayBackground();
 
     WeatherFaxImageCoordinateList m_BuiltinCoords, m_UserCoords;
 

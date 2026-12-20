@@ -5,6 +5,8 @@ src/WeatherFax.cpp
 src/WeatherFaxWizard.cpp
 src/WeatherFaxUI.cpp
 src/WeatherFaxImage.cpp
+src/TiffDecoder.cpp
+src/WindowScaling.cpp
 src/SchedulesDialog.cpp
 src/InternetRetrievalDialog.cpp
 src/AboutDialog.cpp
@@ -21,6 +23,8 @@ src/SchedulesDialog.h
 src/WeatherFax.h
 src/weatherfax_pi.h
 src/WeatherFaxImage.h
+src/TiffDecoder.h
+src/WindowScaling.h
 src/WeatherFaxUI.h
 src/WeatherFaxWizard.h
 src/wximgkap.h
